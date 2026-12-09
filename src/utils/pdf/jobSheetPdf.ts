@@ -87,10 +87,10 @@ export function downloadJobSheetPdf(job: DashboardJob): void {
 
   pdf.setFontSize(7); pdf.setTextColor(140);
   const prefix = 'Design & Developed by ';
-  const x = 105 - pdf.getTextWidth(prefix + 'Seyed Ussain') / 2;
+  const x = 105 - pdf.getTextWidth(prefix + 'Seyed Ussain Iqbal') / 2;
   pdf.text(prefix, x, 290);
   pdf.setTextColor(109, 40, 217);
-  pdf.textWithLink('Seyed Ussain', x + pdf.getTextWidth(prefix), 290, { url: 'https://amitynode.com' });
+  pdf.textWithLink('Seyed Ussain Iqbal', x + pdf.getTextWidth(prefix), 290, { url: 'https://amitynode.com' });
 
   pdf.save(`job-sheet-${job.jobOrderNumber}.pdf`);
 }

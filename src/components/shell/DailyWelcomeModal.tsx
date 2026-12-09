@@ -29,7 +29,7 @@ export function DailyWelcomeModal() {
         <div className="mx-auto mb-3 flex justify-center"><JobFlowMark /></div>
         <p className="text-xs font-medium uppercase tracking-wider text-primary">Amity Node</p>
         <h2 id="welcome-title" className="mt-1 text-2xl font-semibold">Job Portal 2.0</h2>
-        <p className="text-xs text-muted-foreground">by Seyed Ussain</p>
+        <p className="text-xs text-muted-foreground">by Seyed Ussain Iqbal</p>
         <p className="mt-4 text-sm">{greeting}! Wishing you a great and productive day ahead.</p>
       </div>
     </div>

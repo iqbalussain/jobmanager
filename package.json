@@ -1,8 +1,8 @@
 {
   "name": "job-order",
   "private": true,
-  "version": "2.0.0",
-  "productName": "Job Order Management System",
+  "version": "2.0.1",
+  "productName": "Job Flow",
   "description": "A job order management system for tracking work, approvals, customers, and invoicing.",
   "author": "Seyed Ussain Iqbal",
   "license": "UNLICENSED",
@@ -57,7 +57,6 @@
     "@radix-ui/react-toggle": "^1.1.0",
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.1.4",
-    "@react-pdf/renderer": "^4.3.1",
     "@supabase/supabase-js": "^2.50.0",
     "@tanstack/react-query": "^5.56.2",
     "@types/dompurify": "^3.0.5",
@@ -117,8 +116,8 @@
   },
   "build": {
     "appId": "com.amitynode.joborder",
-    "productName": "Job Order Management System",
-    "artifactName": "Job Order Management System Setup v${version}.${ext}",
+    "productName": "Job Flow",
+    "artifactName": "Job Flow Setup v${version}.${ext}",
     "copyright": "Copyright (c) 2026 Seyed Ussain Iqbal. All rights reserved.",
     "asar": true,
     "directories": {
@@ -128,7 +127,7 @@
     "files": [
       "dist-desktop/**/*",
       "electron/**/*",
-      "public/favicon.ico",
+      "build/icon.ico",
       "package.json"
     ],
     "publish": [
@@ -139,7 +138,7 @@
       }
     ],
     "win": {
-      "icon": "public/favicon.ico",
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",

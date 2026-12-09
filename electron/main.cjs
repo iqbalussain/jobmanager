@@ -9,7 +9,8 @@ const APP_HTML = path.resolve(__dirname, "../dist-desktop/index.html");
 const STATE_FILE = () => path.join(app.getPath("userData"), "window-state.json");
 const MIN_WIDTH = 800;
 const MIN_HEIGHT = 600;
-const APP_TITLE = `Job Order Management System v${app.getVersion().split(".").slice(0, 2).join(".")}`;
+const APP_TITLE = `Job Flow v${app.getVersion()}`;
+app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -121,7 +122,7 @@ if (!app.requestSingleInstanceLock()) {
       ...(state ? { x: state.x, y: state.y } : {}),
       minWidth: MIN_WIDTH,
       minHeight: MIN_HEIGHT,
-      icon: path.resolve(__dirname, "../public/favicon.ico"),
+      icon: path.resolve(__dirname, "../build/icon.ico"),
       show: false,
       webPreferences: {
         contextIsolation: true,
@@ -175,7 +176,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       await autoUpdater.checkForUpdates();
     } catch (error) {
-      console.error("Could not check for Job Order updates:", error);
+      console.error("Could not check for Job Flow updates:", error);
     }
   }
 
@@ -185,7 +186,7 @@ if (!app.requestSingleInstanceLock()) {
     try {
       const options = {
         type: "info",
-        title: "Job Order update available",
+        title: "Job Flow update available",
         message: `Version ${info.version} is available.`,
         detail: "Download and install the update now?",
         buttons: ["Download update", "Not now"],
@@ -200,17 +201,17 @@ if (!app.requestSingleInstanceLock()) {
         await autoUpdater.downloadUpdate();
       }
     } catch (error) {
-      console.error("Could not prompt for or download the Job Order update:", error);
+      console.error("Could not prompt for or download the Job Flow update:", error);
     }
   });
   autoUpdater.on("download-progress", ({ percent }) => {
-    console.info(`Job Order update download: ${Math.round(percent)}%`);
+    console.info(`Job Flow update download: ${Math.round(percent)}%`);
   });
   autoUpdater.on("update-downloaded", async (info) => {
     try {
       const options = {
         type: "info",
-        title: "Job Order update ready",
+        title: "Job Flow update ready",
         message: `Version ${info.version} has been downloaded.`,
         detail: "Restart Job Order to finish installing the update.",
         buttons: ["Restart now", "Later"],
@@ -222,11 +223,11 @@ if (!app.requestSingleInstanceLock()) {
         : await dialog.showMessageBox(options);
       if (response === 0) autoUpdater.quitAndInstall();
     } catch (error) {
-      console.error("Could not prompt to install the Job Order update:", error);
+      console.error("Could not prompt to install the Job Flow update:", error);
     }
   });
   autoUpdater.on("error", (error) => {
-    console.error("Job Order updater error:", error);
+    console.error("Job Flow updater error:", error);
   });
 
   app.on("second-instance", () => {
