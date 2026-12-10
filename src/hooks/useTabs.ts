@@ -13,6 +13,7 @@ export interface AppTab {
 interface TabState { tabs: AppTab[]; activeId: string }
 
 const MAX_TABS = 12;
+const MODAL_VIEW_IDS = new Set(["view:admin-management", "view:user-access", "view:settings"]);
 const viewTab = (view: ViewId): AppTab => ({ id: `view:${view}`, kind: "view", view, title: VIEW_META[view].title });
 const jobTab = (jobId: string, title = "Job order"): AppTab => ({ id: `job:${jobId}`, kind: "job", jobId, title });
 const normalize = (tabs: AppTab[]) => [...tabs.filter((t) => t.pinned), ...tabs.filter((t) => !t.pinned)];
@@ -53,11 +54,11 @@ function load(key: string): LoadedTabs {
     if (!Array.isArray(data.tabs)) return { state: initial(), persist: false };
     const seen = new Set<string>();
     const tabs = data.tabs.filter((tab): tab is AppTab => {
-      if (!isValid(tab) || seen.has(tab.id)) return false;
+      if (!isValid(tab) || seen.has(tab.id) || MODAL_VIEW_IDS.has(tab.id)) return false;
       seen.add(tab.id);
       return true;
     });
-    if (!tabs.length) return { state: initial(), persist: false };
+    if (!tabs.length) return { state: initial(), persist: true };
     return {
       state: {
         tabs: normalize(tabs),
@@ -115,7 +116,10 @@ export function useTabs(userId?: string) {
     commit({ tabs: normalize(tabs), activeId: tab.id });
   }, [commit]);
 
-  const openView = useCallback((view: ViewId) => add(viewTab(view)), [add]);
+  const openView = useCallback((view: ViewId) => {
+    if (MODAL_VIEW_IDS.has(`view:${view}`)) return;
+    add(viewTab(view));
+  }, [add]);
   const openJob = useCallback((jobId: string, title?: string) => add(jobTab(jobId, title)), [add]);
   const activate = useCallback((id: string) => {
     const s = ref.current;

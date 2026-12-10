@@ -5,6 +5,7 @@ import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { SyncStatusIndicator } from "@/components/ui/SyncStatusIndicator";
 import { NotificationTray } from "@/components/NotificationTray";
 import { UserProfileDropdown } from "@/components/user-profile/UserProfileDropdown";
+import type { AdminModalId } from "./navItems";
 import { TabStrip } from "./TabStrip";
 import { useProfileHeader } from "./useProfileHeader";
 import type { AppTab } from "@/hooks/useTabs";
@@ -20,10 +21,11 @@ interface Props {
   onOpenPalette: () => void;
   onCreateJob: () => void;
   onQuickInvoice: () => void;
+  onOpenAdminModal: (modal: AdminModalId) => void;
 }
 
 /** One compact row: brand, workspace tabs, search, quick actions, notifications, profile. */
-export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder, onOpenPalette, onCreateJob, onQuickInvoice }: Props) {
+export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder, onOpenPalette, onCreateJob, onQuickInvoice, onOpenAdminModal }: Props) {
   const profile = useProfileHeader();
   return (
     <header className="glass relative z-30 flex h-11 shrink-0 items-center gap-1 rounded-none border-x-0 border-t-0 px-2 md:gap-2 md:px-3">
@@ -48,7 +50,7 @@ export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOther
           </DropdownMenuContent>
         </DropdownMenu>
         <NotificationTray className="h-8 w-8 rounded-md" />
-        <UserProfileDropdown userProfile={profile} />
+        <UserProfileDropdown userProfile={profile} onOpenAdminModal={onOpenAdminModal} />
       </div>
     </header>
   );

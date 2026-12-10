@@ -203,7 +203,7 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
           })}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto rounded-xl border bg-card shadow-card">
+        <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border bg-card shadow-card">
           <table className="hidden w-full min-w-[56rem] border-collapse text-[13px] md:table">
             <thead className="sticky top-0 z-10 bg-card text-xs text-muted-foreground shadow-[0_1px_0_hsl(var(--border))]">
               <tr>{["Job", "Title", "Customer", "Status", "Priority", "Deadline", "Staff", "Progress", "Value"].map((h) => <th key={h} scope="col" className="h-9 px-3 text-start font-medium">{h}</th>)}</tr>

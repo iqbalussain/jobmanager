@@ -9,11 +9,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ViewId } from "@/components/shell/navItems";
+import type { AdminModalId } from "@/components/shell/navItems";
 
 interface BackOfficeWorkspaceProps {
   currentView: ViewId;
   userRole: string;
   onNavigate: (view: string) => void;
+  onOpenAdminModal: (modal: AdminModalId) => void;
   children: ReactNode;
 }
 
@@ -57,13 +59,14 @@ export function BackOfficeWorkspace({
   currentView,
   userRole,
   onNavigate,
+  onOpenAdminModal,
   children,
 }: BackOfficeWorkspaceProps) {
   const sections = SECTIONS.filter((section) => !section.roles || section.roles.includes(userRole));
 
   return (
-    <div className="min-h-full lg:flex">
-      <aside className="border-b bg-muted/20 p-3 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-e lg:p-4">
+    <div className="flex min-h-0 flex-1 overflow-hidden lg:flex">
+      <aside className="shrink-0 border-b bg-muted/20 p-3 lg:w-64 lg:border-b-0 lg:border-e lg:p-4">
         <div className="mb-3 hidden lg:block">
           <h1 className="text-sm font-semibold">Back office</h1>
           <p className="mt-1 text-xs text-muted-foreground">Administration and business tools</p>
@@ -75,7 +78,10 @@ export function BackOfficeWorkspace({
               type="button"
               variant="ghost"
               aria-current={currentView === id ? "page" : undefined}
-              onClick={() => onNavigate(id)}
+              onClick={() => {
+                if (id === "reports") onNavigate(id);
+                else onOpenAdminModal(id === "admin-management" ? "user-management" : id === "user-access" ? "access-control" : "settings");
+              }}
               className={cn(
                 "h-auto min-h-11 justify-start gap-2 px-2.5 py-2 text-start",
                 currentView === id
@@ -92,7 +98,7 @@ export function BackOfficeWorkspace({
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{children}</main>
     </div>
   );
 }

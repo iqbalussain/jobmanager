@@ -1,5 +1,5 @@
 export function JobFlowMark({ className = "h-8 w-8", title = "JobFlow" }: { className?: string; title?: string }) {
-  return <img src="/favicon.svg" alt={title} className={className} draggable={false} />;
+  return <img src="./favicon.svg" alt={title} className={className} draggable={false} />;
 }
 
 export function JobFlowLogo({ className = "" }: { className?: string }) {

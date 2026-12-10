@@ -10,6 +10,7 @@ import { transformDexieJobOrder } from "@/utils/jobOrderTransforms";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import { QuickInvoiceWidget } from "@/components/command/QuickInvoiceWidget";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobDetailsPanel } from "@/components/shell/JobDetailsPanel";
@@ -18,7 +19,7 @@ import { EnterStagger } from "@/components/shell/EnterStagger";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { BrandLoader } from "@/components/shell/BrandLoader";
 import { useTabShortcuts } from "@/components/shell/useTabShortcuts";
-import { VIEW_META, pathToView, type ViewId } from "@/components/shell/navItems";
+import { adminModalForView, VIEW_META, pathToView, type AdminModalId, type ViewId } from "@/components/shell/navItems";
 import { useTabs, tabUrl, type AppTab } from "@/hooks/useTabs";
 import Unauthorized from "./Unauthorized";
 
@@ -60,6 +61,7 @@ interface WorkspaceTabProps {
   onViewChange: (view: string) => void;
   onOpenJob: (job: Pick<Job, "id" | "jobOrderNumber">) => void;
   onQuickInvoice: (jobId?: string | null) => void;
+  onOpenAdminModal: (modal: AdminModalId) => void;
   onStatusUpdate: (jobId: string, status: JobStatus) => Promise<void>;
   onRefresh: () => Promise<void>;
   onClose: (id: string) => void;
@@ -67,7 +69,7 @@ interface WorkspaceTabProps {
 
 const WorkspaceTabContent = memo(function WorkspaceTabContent({
   tab, active, jobs, isLoading, isSyncing, userRole,
-  onViewChange, onOpenJob, onQuickInvoice, onStatusUpdate, onRefresh, onClose,
+  onViewChange, onOpenJob, onQuickInvoice, onStatusUpdate, onRefresh, onClose, onOpenAdminModal,
 }: WorkspaceTabProps) {
   if (tab.kind === "job") {
     const job = jobs.find((item) => item.id === tab.jobId) ?? null;
@@ -94,31 +96,19 @@ const WorkspaceTabContent = memo(function WorkspaceTabContent({
     case "approved-jobs":
       return <ApprovedJobsList jobs={jobs} onStatusUpdate={onStatusUpdate} isSyncing={isSyncing} isLoading={isLoading} onRefresh={onRefresh} isActive={active} />;
     case "settings":
-      return (
-        <BackOfficeWorkspace currentView={tab.view} userRole={userRole} onNavigate={onViewChange}>
-          <SettingsView />
-        </BackOfficeWorkspace>
-      );
+      return null;
     case "admin":
       return <AdminJobManagement onStatusUpdate={onStatusUpdate} />;
     case "admin-management":
-      return (
-        <BackOfficeWorkspace currentView={tab.view} userRole={userRole} onNavigate={onViewChange}>
-          <AdminManagement />
-        </BackOfficeWorkspace>
-      );
+      return null;
     case "reports":
       return (
-        <BackOfficeWorkspace currentView={tab.view} userRole={userRole} onNavigate={onViewChange}>
+        <BackOfficeWorkspace currentView={tab.view} userRole={userRole} onNavigate={onViewChange} onOpenAdminModal={onOpenAdminModal}>
           <ReportsPage />
         </BackOfficeWorkspace>
       );
     case "user-access":
-      return (
-        <BackOfficeWorkspace currentView={tab.view} userRole={userRole} onNavigate={onViewChange}>
-          <UserAccessManagement />
-        </BackOfficeWorkspace>
-      );
+      return null;
     default:
       return <ModernDashboard jobs={jobs} isActive={active} onViewChange={onViewChange} onOpenJob={onOpenJob} />;
   }
@@ -136,6 +126,7 @@ const Index = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
+  const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -182,8 +173,23 @@ const Index = () => {
   // The URL is the source of truth: make sure a tab exists for whatever the URL shows.
   useLayoutEffect(() => {
     if (jobParam) openJob(jobParam);
-    else openView(currentView);
-  }, [jobParam, currentView, openJob, openView]);
+    else {
+      const modal = adminModalForView(currentView);
+      if (modal) {
+        if (userRoleLoading) return;
+        const modalRoles: Partial<Record<AdminModalId, string[]>> = {
+          "user-management": ["admin", "manager"],
+          "access-control": ["admin"],
+        };
+        if (!modalRoles[modal] || modalRoles[modal]?.includes(userRole)) setActiveAdminModal(modal);
+        else setActiveAdminModal(null);
+        const tab = tabs.find((item) => item.id === activeId) ?? tabs[0];
+        if (tab) navigate(tabUrl(tab), { replace: true });
+      } else {
+        openView(currentView);
+      }
+    }
+  }, [jobParam, currentView, openJob, openView, userRoleLoading, userRole, tabs, activeId, navigate]);
 
   useLayoutEffect(() => {
     setMountedTabIds((current) => new Set(current).add(`${userId ?? "anon"}:${activeId}`));
@@ -215,6 +221,11 @@ const Index = () => {
   }, [openJob, go]);
 
   const handleViewChange = useCallback((view: string) => {
+    const modal = adminModalForView(view);
+    if (modal) {
+      setActiveAdminModal(modal);
+      return;
+    }
     if (view === "create") {
       setIsCreateJobOpen(true);
       return;
@@ -272,6 +283,7 @@ const Index = () => {
         tabs={tabs}
         activeId={activeId}
         onNavigate={handleViewChange}
+        onOpenAdminModal={setActiveAdminModal}
         onOpenPalette={() => setPaletteOpen(true)}
         onQuickInvoice={() => openQuickInvoice()}
         onActivateTab={activateTab}
@@ -289,35 +301,56 @@ const Index = () => {
               key={tab.id}
               hidden={!active}
               aria-hidden={!active}
-              className={active ? (fillsViewport ? "dashboard-shell" : "workspace-scroll") : "hidden"}
+              className={active ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" : "hidden"}
             >
               {(isSyncing || syncError) && (
                 <div role="status" className={`px-4 py-2 text-sm ${syncError ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>
                   {syncError ? `Data sync failed: ${syncError}. Retry with Refresh.` : "Synchronizing the latest job data..."}
                 </div>
               )}
-              <Suspense fallback={<PageSkeleton />}>
-                <EnterStagger className="flex min-h-0 flex-1 flex-col">
-                  <WorkspaceTabContent
-                    tab={tab}
-                    active={active}
-                    jobs={transformedJobs}
-                    isLoading={isLoading}
-                    isSyncing={isSyncing}
-                    userRole={userRole}
-                    onViewChange={handleViewChange}
-                    onOpenJob={handleViewJob}
-                    onQuickInvoice={openQuickInvoice}
-                    onStatusUpdate={handleStatusUpdate}
-                    onRefresh={refresh}
-                    onClose={closeTab}
-                  />
-                </EnterStagger>
-              </Suspense>
+              <div className={`flex min-h-0 flex-1 flex-col ${fillsViewport || tab.view === "reports" ? "overflow-hidden" : "overflow-y-auto"}`}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <EnterStagger className="flex min-h-0 flex-1 flex-col">
+                    <WorkspaceTabContent
+                      tab={tab}
+                      active={active}
+                      jobs={transformedJobs}
+                      isLoading={isLoading}
+                      isSyncing={isSyncing}
+                      userRole={userRole}
+                      onViewChange={handleViewChange}
+                      onOpenJob={handleViewJob}
+                      onQuickInvoice={openQuickInvoice}
+                      onStatusUpdate={handleStatusUpdate}
+                      onRefresh={refresh}
+                      onClose={closeTab}
+                      onOpenAdminModal={setActiveAdminModal}
+                    />
+                  </EnterStagger>
+                </Suspense>
+              </div>
             </div>
           );
         })}
       </AppShell>
+
+      <Dialog open={activeAdminModal !== null} onOpenChange={(open) => { if (!open) setActiveAdminModal(null); }}>
+        <DialogContent className="admin-modal-light h-[85vh] w-[92vw] max-w-5xl flex flex-col overflow-hidden p-0">
+          <DialogHeader className="shrink-0 border-b px-6 py-4 pe-12">
+            <DialogTitle>
+              {activeAdminModal === "user-management" ? "User management" : activeAdminModal === "access-control" ? "Access control" : "Settings"}
+            </DialogTitle>
+            <DialogDescription>Configure administration options and return to your active workspace when finished.</DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<PageSkeleton />}>
+              {activeAdminModal === "user-management" && <AdminManagement />}
+              {activeAdminModal === "access-control" && <UserAccessManagement />}
+              {activeAdminModal === "settings" && <SettingsView />}
+            </Suspense>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <CommandPalette
         open={paletteOpen}

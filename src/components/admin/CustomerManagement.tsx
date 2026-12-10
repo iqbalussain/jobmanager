@@ -25,8 +25,8 @@ export function CustomerManagement({
   isAdding
 }: CustomerManagementProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card>
+    <div className="grid min-h-0 grid-cols-1 items-stretch gap-6 lg:h-[calc(85vh-18rem)] lg:grid-cols-2">
+      <Card className="min-h-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plus className="w-5 h-5" />
@@ -56,11 +56,11 @@ export function CustomerManagement({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="flex min-h-0 flex-col overflow-hidden">
         <CardHeader>
           <CardTitle>Existing Customers</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="min-h-0 flex-1 overflow-y-auto">
           {customersLoading ? (
             <p>Loading customers...</p>
           ) : (

@@ -1,6 +1,14 @@
 import { BarChart3, CheckCircle, Home, KanbanSquare, Settings, Shield, UserCheck, UsersRound, type LucideIcon } from "lucide-react";
 
 export type ViewId = "dashboard" | "jobs" | "invoices" | "profile" | "approved-jobs" | "admin" | "admin-management" | "user-access" | "reports" | "settings";
+export type AdminModalId = "user-management" | "access-control" | "settings";
+
+export function adminModalForView(view: string): AdminModalId | null {
+  if (view === "admin-management") return "user-management";
+  if (view === "user-access") return "access-control";
+  if (view === "settings") return "settings";
+  return null;
+}
 
 export const VIEW_META: Record<ViewId, { title: string; path: string }> = {
   dashboard: { title: "Dashboard", path: "/dashboard" },

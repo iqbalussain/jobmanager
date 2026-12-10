@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { LogOut, User, ChevronUp, ChevronDown } from 'lucide-react';
+import { LogOut, User, ChevronUp, ChevronDown, Settings, UserRoundCog, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,9 +20,10 @@ interface UserProfile {
 
 interface UserProfileDropdownProps {
   userProfile: UserProfile | null;
+  onOpenAdminModal: (modal: 'user-management' | 'access-control' | 'settings') => void;
 }
 
-export function UserProfileDropdown({ userProfile }: UserProfileDropdownProps) {
+export function UserProfileDropdown({ userProfile, onOpenAdminModal }: UserProfileDropdownProps) {
   const { signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -68,6 +69,23 @@ export function UserProfileDropdown({ userProfile }: UserProfileDropdownProps) {
             {userProfile?.role || 'Employee'}
           </Badge>
         </div>
+        <DropdownMenuSeparator />
+        {(userProfile?.role === 'admin' || userProfile?.role === 'manager') && (
+          <DropdownMenuItem onSelect={() => onOpenAdminModal('user-management')}>
+            <UsersRound className="me-2 h-4 w-4" />
+            User management
+          </DropdownMenuItem>
+        )}
+        {userProfile?.role === 'admin' && (
+          <DropdownMenuItem onSelect={() => onOpenAdminModal('access-control')}>
+            <UserRoundCog className="me-2 h-4 w-4" />
+            Access control
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={() => onOpenAdminModal('settings')}>
+          <Settings className="me-2 h-4 w-4" />
+          Settings
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleSignOut}
