@@ -5,6 +5,8 @@ import { JobFlowMark } from "@/components/brand/JobFlowMark";
 
 const SHORTCUTS: [string, string][] = [
   ["Ctrl / ⌘ + K", "Search jobs and commands"],
+  ["Alt + N", "Create a new job"],
+  ["Alt + D / J / A", "Go to Dashboard, Jobs, Approved jobs"],
   ["Alt + T", "Open a new tab"],
   ["Alt + W", "Close the current tab"],
   ["Alt + 1–9", "Jump to a tab"],
