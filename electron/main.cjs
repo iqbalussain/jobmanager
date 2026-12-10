@@ -9,7 +9,7 @@ const APP_HTML = path.resolve(__dirname, "../dist-desktop/index.html");
 const STATE_FILE = () => path.join(app.getPath("userData"), "window-state.json");
 const MIN_WIDTH = 800;
 const MIN_HEIGHT = 600;
-const APP_TITLE = `Job Flow v${app.getVersion()}`;
+const APP_TITLE = "Job Flow";
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 if (!app.requestSingleInstanceLock()) {
