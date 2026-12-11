@@ -24,6 +24,8 @@ import {
   subWeeks,
 } from "date-fns";
 import { JobDetails } from "@/components/JobDetails";
+import { printJobSummary } from "@/utils/printJobSummary";
+import { Printer } from "lucide-react";
 import { JobImageGallery } from "@/components/image-upload/JobImageGallery";
 import { JobOrderItemsForm } from "@/components/JobOrderItemsForm";
 import { JobHistory } from "@/components/job-details/workspace/JobHistory";
@@ -389,6 +391,9 @@ export function ApprovedJobsSlider({
               {STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Button type="button" variant="outline" size="sm" className="h-8 px-2.5" onClick={() => printJobSummary(currentJob)}>
+            <Printer className="me-1.5 h-3.5 w-3.5" />Print Summary
+          </Button>
           <Button type="button" variant="outline" size="sm" className="h-8 px-2.5" onClick={() => { setIsEditMode(false); setIsJobDetailsOpen(true); }}>
             <Eye className="me-1.5 h-3.5 w-3.5" />View
           </Button>

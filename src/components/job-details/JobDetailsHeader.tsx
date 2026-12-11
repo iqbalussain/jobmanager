@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Download, MessageCircle, History } from "lucide-react";
+import { FileText, Download, MessageCircle, History, Printer } from "lucide-react";
 import { Job } from "@/pages/Index";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { getProfileRole } from "@/data/profiles";
 import { JobEditLog } from "./JobEditLog";
 import { downloadJobSheetPdf } from "@/utils/pdf/jobSheetPdf";
+import { printJobSummary } from "@/utils/printJobSummary";
 
 interface JobDetailsHeaderProps {
   job: Job;
@@ -88,6 +89,14 @@ export function JobDetailsHeader({
             >
               <MessageCircle className="w-4 h-4 me-2" />
               {isSharing ? 'Sharing...' : 'WhatsApp'}
+            </Button>
+            <Button
+              onClick={() => printJobSummary(job)}
+              variant="outline"
+              className="bg-card hover:bg-muted"
+            >
+              <Printer className="w-4 h-4 me-2" />
+              Print Summary
             </Button>
             <Button
               onClick={() => downloadJobSheetPdf(job)}
