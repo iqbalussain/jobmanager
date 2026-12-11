@@ -20,7 +20,6 @@ export function useJobDetails({ job, isEditMode, onClose, isOpen = true }: UseJo
   const [editData, setEditData] = useState<Partial<Job>>({});
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [userRole, setUserRole] = useState<string>('');
   const roleLoadedFor = useRef<string | null>(null);
@@ -157,42 +156,6 @@ export function useJobDetails({ job, isEditMode, onClose, isOpen = true }: UseJo
     }
   };
 
-  const handleExportPDF = async () => {
-    if (!job) return;
-
-    setIsExporting(true);
-    try {
-      const normalizedInvoiceNumber = invoiceNumber.trim();
-      if (normalizedInvoiceNumber && normalizedInvoiceNumber !== job.invoiceNumber && canEditInvoice) {
-        if (!user) throw new Error("A signed-in user is required to save the invoice.");
-        const updatedJob = await updateJobOrder(job.id, {
-          invoice_number: normalizedInvoiceNumber,
-          status: 'invoiced',
-          updated_at: new Date().toISOString(),
-        });
-        await cacheJobOrder(updatedJob, user.id);
-        
-        notifyInvoiceCompletion(normalizedInvoiceNumber);
-      }
-
-      const { exportJobOrderToPDF } = await import("@/utils/pdfExport");
-      await exportJobOrderToPDF(job, invoiceNumber);
-      toast({
-        title: "Success",
-        description: "Job order exported to PDF successfully",
-      });
-    } catch (error) {
-      console.error('Error exporting PDF:', error);
-      toast({
-        title: "Error",
-        description: "Failed to export PDF. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
   const handleShareWhatsApp = async () => {
     if (!job) return;
 
@@ -234,11 +197,9 @@ export function useJobDetails({ job, isEditMode, onClose, isOpen = true }: UseJo
     invoiceNumber,
     setInvoiceNumber,
     isLoading,
-    isExporting,
     isSharing,
     canEditInvoice,
     handleSave,
-    handleExportPDF,
     handleShareWhatsApp
   };
 }

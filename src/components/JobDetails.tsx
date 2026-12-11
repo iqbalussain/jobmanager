@@ -22,11 +22,9 @@ export function JobDetails({ isOpen, onClose, job, isEditMode = false }: JobDeta
     invoiceNumber,
     setInvoiceNumber,
     isLoading,
-    isExporting,
     isSharing,
     canEditInvoice,
     handleSave,
-    handleExportPDF,
     handleShareWhatsApp
   } = useJobDetails({ job, isEditMode, onClose });
 
@@ -39,9 +37,7 @@ export function JobDetails({ isOpen, onClose, job, isEditMode = false }: JobDeta
           <JobDetailsHeader 
             job={job}
             isEditMode={isEditMode}
-            isExporting={isExporting}
             isSharing={isSharing}
-            onExportPDF={handleExportPDF}
             onShareWhatsApp={handleShareWhatsApp}
           />
         </DialogHeader>

@@ -220,9 +220,19 @@ export async function updateJobOrder(
     throw new Error('You are offline. Reconnect before saving this job order.');
   }
 
+  const finalUpdates: JobOrderUpdate =
+    updates.status === 'delivered'
+      ? {
+          ...updates,
+          approval_status: updates.approval_status ?? 'approved',
+          approved_at: updates.approved_at ?? new Date().toISOString(),
+          delivered_at: updates.delivered_at ?? new Date().toISOString(),
+        }
+      : updates;
+
   const { data, error } = await supabase
     .from('job_orders')
-    .update(updates)
+    .update(finalUpdates)
     .eq('id', id)
     .select(JOB_LIST_SELECT)
     .single();

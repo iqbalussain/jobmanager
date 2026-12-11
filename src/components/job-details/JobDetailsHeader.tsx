@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Download, MessageCircle, History, Printer } from "lucide-react";
+import { FileText, MessageCircle, History, Printer } from "lucide-react";
 import { Job } from "@/pages/Index";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -14,18 +14,14 @@ import { printJobSummary } from "@/utils/printJobSummary";
 interface JobDetailsHeaderProps {
   job: Job;
   isEditMode: boolean;
-  isExporting: boolean;
   isSharing: boolean;
-  onExportPDF: () => void;
   onShareWhatsApp: () => void;
 }
 
 export function JobDetailsHeader({ 
   job, 
   isEditMode, 
-  isExporting, 
   isSharing, 
-  onExportPDF, 
   onShareWhatsApp 
 }: JobDetailsHeaderProps) {
   const [showEditLog, setShowEditLog] = useState(false);
@@ -105,15 +101,6 @@ export function JobDetailsHeader({
             >
               <FileText className="w-4 h-4 me-2" />
               Download PDF
-            </Button>
-            <Button
-              onClick={onExportPDF}
-              disabled={isExporting}
-              variant="outline"
-              className="bg-card hover:bg-muted"
-            >
-              <Download className="w-4 h-4 me-2" />
-              {isExporting ? 'Exporting...' : 'Export PDF'}
             </Button>
           </div>
         </div>

@@ -10,310 +10,343 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
-function formatDate(value: unknown): string {
-  if (!value) return "—";
+function formatDate(value: unknown): { date: string; time: string } {
+  if (!value) return { date: "—", time: "" };
   const d = new Date(String(value));
-  if (Number.isNaN(d.getTime())) return escapeHtml(value);
-  return d.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  if (Number.isNaN(d.getTime())) return { date: escapeHtml(value), time: "" };
+  return {
+    date: d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+    time: d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+  };
 }
 
 function formatCurrency(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   const num = Number(value);
   if (Number.isNaN(num)) return escapeHtml(value);
-  return num.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return `OMR ${num.toFixed(3)}`;
 }
 
-function fieldRow(label: string, value: unknown): string {
-  const display = value === null || value === undefined || value === "" ? "—" : escapeHtml(value);
-  return `
-    <div class="field">
-      <div class="label">${escapeHtml(label)}</div>
-      <div class="value">${display}</div>
-    </div>
-  `;
-}
-
-export function printJobSummary(job: Job) {
+export function buildJobSummaryHtml(job: Job): string {
   const j = job as Record<string, any>;
+  const jobNum = escapeHtml(j.jobOrderNumber ?? j.id ?? "—");
+  const status = escapeHtml((j.status ?? "pending").toString().replace(/_/g, " ").toUpperCase());
+  const priority = escapeHtml((j.priority ?? "medium").toString().toUpperCase());
+  const invoiceNo = j.invoiceNumber ? escapeHtml(j.invoiceNumber) : "";
 
-  const items: any[] = Array.isArray(j.items)
-    ? j.items
-    : Array.isArray(j.orderItems)
-      ? j.orderItems
-      : [];
+  const customerName = escapeHtml(j.customer ?? j.customerName ?? j.clientName ?? "Walk-in / Client");
+  const branch = escapeHtml(j.branch ?? "Head Office");
+  const phone = escapeHtml(j.customerPhone ?? j.phone ?? "Not Provided");
+  const email = escapeHtml(j.customerEmail ?? j.email ?? "Not Provided");
+  const address = escapeHtml(j.customerAddress ?? j.address ?? "Counter Pickup / Local Delivery");
 
-  const totalAmount = j.totalAmount ?? j.total ?? j.price ?? j.amount;
+  const salesman = escapeHtml(j.salesman ?? j.salesmanName ?? "—");
+  const designer = escapeHtml(j.designer ?? j.designerName ?? "—");
+  const assignee = escapeHtml(j.assignee ?? j.assignedToName ?? j.assignedTo ?? "Production Unit");
+  const jobTitle = escapeHtml(j.title ?? j.jobTitle ?? "Job Order");
+  const category = escapeHtml(j.category ?? j.serviceType ?? jobTitle);
+
+  const created = formatDate(j.createdAt);
+  const due = formatDate(j.dueDate);
+  const approved = formatDate(j.approvedAt);
+  const delivered = formatDate(j.deliveredAt ?? j.completedAt);
+
+  const totalAmount = j.totalValue ?? j.totalAmount ?? j.total ?? j.price ?? j.amount;
   const paidAmount = j.paidAmount ?? j.advance ?? j.paid;
   const balance =
     totalAmount !== undefined && paidAmount !== undefined && !Number.isNaN(Number(totalAmount)) && !Number.isNaN(Number(paidAmount))
       ? Number(totalAmount) - Number(paidAmount)
       : j.balance;
 
-  const itemsHtml = items.length
-    ? `
-      <section class="card">
-        <h2>Line Items (${items.length})</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Item / Description</th>
-              <th class="num">Qty</th>
-              <th class="num">Unit Price</th>
-              <th class="num">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${items
-              .map((item, idx) => {
-                const name = item.name ?? item.title ?? item.description ?? "Item";
-                const qty = item.quantity ?? item.qty ?? 1;
-                const unit = item.unitPrice ?? item.price ?? item.rate;
-                const lineTotal =
-                  item.total ??
-                  (unit !== undefined && !Number.isNaN(Number(unit)) && !Number.isNaN(Number(qty))
-                    ? Number(unit) * Number(qty)
-                    : undefined);
-                return `
-                  <tr>
-                    <td>${idx + 1}</td>
-                    <td>${escapeHtml(name)}</td>
-                    <td class="num">${escapeHtml(qty)}</td>
-                    <td class="num">${formatCurrency(unit)}</td>
-                    <td class="num">${formatCurrency(lineTotal)}</td>
-                  </tr>
-                `;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </section>
-    `
-    : "";
+  const description = escapeHtml(j.descriptionPlain ?? j.description ?? "No description provided.");
+  const notes = j.notes ? escapeHtml(j.notes) : "";
+  const approvalStatus = escapeHtml((j.approvalStatus ?? j.approval_status ?? "pending").toString().toUpperCase());
 
-  const html = `<!DOCTYPE html>
+  const printedNow = new Date().toLocaleString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const faviconSrc = "./favicon.png";
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Job Summary #${escapeHtml(j.jobOrderNumber ?? j.id ?? "")}</title>
+  <title>Job Order #${jobNum} — Production &amp; Executive Summary</title>
   <style>
-    @page {
-      size: A4;
-      margin: 14mm;
-    }
-    * {
-      box-sizing: border-box;
-    }
+    @page { size: A4 portrait; margin: 8mm; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      color: #111827;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #1e293b;
       background: #ffffff;
       margin: 0;
       padding: 0;
-      font-size: 12px;
-      line-height: 1.45;
+      font-size: 11px;
+      line-height: 1.4;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
+    .a4-sheet {
+      width: 194mm;
+      min-height: 281mm;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
     .header {
+      background: linear-gradient(125deg, #ffffff 0%, #f8fafc 60%, #eff6ff 100%);
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #4f46e5;
+      border-radius: 10px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 2px solid #111827;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 12px;
     }
-    .header h1 {
-      margin: 0 0 4px 0;
-      font-size: 20px;
-      font-weight: 700;
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
     }
-    .subtitle {
-      color: #4b5563;
-      font-size: 11px;
-    }
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .badge {
-      border: 1px solid #d1d5db;
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      background: #f9fafb;
-    }
-    .card {
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      page-break-inside: avoid;
-    }
-    .card h2 {
-      margin: 0 0 8px 0;
-      font-size: 13px;
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 9.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #374151;
-      border-bottom: 1px solid #f3f4f6;
-      padding-bottom: 4px;
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px 14px;
+    .printed { font-size: 10px; color: #64748b; margin-left: 6px; }
+    h1 { margin: 3px 0 2px 0; font-size: 20px; font-weight: 800; color: #0f172a; }
+    h1 span { color: #4f46e5; }
+    .subtitle { margin: 0; font-size: 10.5px; color: #64748b; font-weight: 500; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #059669;
+      color: #ffffff;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 14px;
+    .meta-badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge-amber {
+      padding: 2px 7px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      background: #fef3c7; color: #78350f; border: 1px solid #fcd34d;
     }
-    .field .label {
-      font-size: 10px;
-      text-transform: uppercase;
-      color: #6b7280;
-      margin-bottom: 1px;
+    .badge-dark {
+      padding: 2px 7px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      background: #0f172a; color: #ffffff;
     }
-    .field .value {
-      font-size: 12px;
-      font-weight: 500;
-      color: #111827;
-      word-break: break-word;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .card {
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      page-break-inside: avoid;
     }
-    .prose {
-      white-space: pre-wrap;
-      font-size: 12px;
-      color: #111827;
-      background: #f9fafb;
-      border: 1px solid #f3f4f6;
-      border-radius: 4px;
-      padding: 8px;
-      margin-top: 4px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.5px;
-    }
-    th, td {
-      border-bottom: 1px solid #e5e7eb;
-      padding: 6px 8px;
-      text-align: left;
-    }
-    th {
-      background: #f9fafb;
-      font-weight: 600;
-      color: #374151;
-    }
-    .num {
-      text-align: right;
-    }
-    .footer {
-      margin-top: 16px;
-      padding-top: 8px;
-      border-top: 1px solid #e5e7eb;
+    .card-teal { background: #f0fdfa; border-color: #99f6e4; border-top: 4px solid #0d9488; }
+    .card-blue { background: #eff6ff; border-color: #bfdbfe; border-top: 4px solid #2563eb; }
+    .card-violet { background: #f5f3ff; border-color: #ddd6fe; border-left: 4px solid #7c3aed; }
+    .card-emerald { background: #ecfdf5; border-color: #a7f3d0; border-left: 4px solid #059669; }
+    .card-indigo { background: #eef2ff; border-color: #c7d2fe; border-left: 4px solid #4f46e5; }
+    .card-head {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
-      color: #6b7280;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f172a;
+      margin: 0;
+    }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
+    .field-box {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .val { font-size: 11px; font-weight: 700; color: #0f172a; word-break: break-word; }
+    .subval { font-size: 9.5px; font-weight: 600; color: #64748b; }
+    .desc-box {
+      background: #ffffff;
+      border: 1px dashed #a5b4fc;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+    .signoff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
+    .signoff-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 20px 10px 6px 10px;
+      text-align: center;
+    }
+    .signoff-line { border-top: 1px solid #94a3b8; padding-top: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #334155; }
+    .footer {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+    }
+    .footer strong { color: #fcd34d; }
   </style>
 </head>
 <body>
-  <div class="header">
+  <main class="a4-sheet">
+    <div class="stack">
+      <header class="header">
+        <div class="header-left">
+          <img src="${faviconSrc}" alt="Job Flow" class="brand-logo" />
+          <div>
+            <div>
+              <span class="pill">Job Flow • Production Sheet</span>
+              <span class="printed">Printed: ${escapeHtml(printedNow)}</span>
+            </div>
+            <h1>Job Order <span>#${jobNum}</span></h1>
+            <p class="subtitle">End-to-End Job Summary &amp; Workshop Production Specification</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="status-pill">STATUS: ${status}</div>
+          <div class="meta-badges">
+            <span class="badge-amber">PRIORITY: ${priority}</span>
+            ${invoiceNo ? `<span class="badge-dark">INVOICE: #${invoiceNo}</span>` : ""}
+          </div>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <section class="card card-teal">
+          <div class="card-head">
+            <h2 class="card-title">Customer &amp; Branch</h2>
+            <span class="pill" style="background:#0d9488;color:#fff;border-color:#0d9488;">${branch}</span>
+          </div>
+          <div class="field-grid">
+            <div class="field-box"><span class="label">Customer Name</span><span class="val">${customerName}</span></div>
+            <div class="field-box"><span class="label">Branch Office</span><span class="val">${branch}</span></div>
+            <div class="field-box"><span class="label">Phone Number</span><span class="val">${phone}</span></div>
+            <div class="field-box"><span class="label">Email Address</span><span class="val">${email}</span></div>
+            <div class="field-box" style="grid-column:span 2;"><span class="label">Delivery / Site Address</span><span class="val">${address}</span></div>
+          </div>
+        </section>
+
+        <section class="card card-blue">
+          <div class="card-head">
+            <h2 class="card-title">Team &amp; Workflow Ownership</h2>
+            <span class="pill">${jobTitle}</span>
+          </div>
+          <div class="field-grid">
+            <div class="field-box"><span class="label">Salesman</span><span class="val">${salesman}</span></div>
+            <div class="field-box"><span class="label">Designer</span><span class="val">${designer}</span></div>
+            <div class="field-box"><span class="label">Production / Assignee</span><span class="val">${assignee}</span></div>
+            <div class="field-box"><span class="label">Category / Service</span><span class="val">${category}</span></div>
+            <div class="field-box" style="grid-column:span 2;display:flex;justify-content:space-between;align-items:center;">
+              <span class="val">Job Title: ${jobTitle}</span>
+              <span class="pill" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">Approval: ${approvalStatus}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card card-violet">
+        <div class="card-head">
+          <h2 class="card-title">Schedule &amp; Production Milestones</h2>
+          <span class="badge-amber">Priority: ${priority}</span>
+        </div>
+        <div class="grid-4">
+          <div class="field-box"><span class="label">Created At</span><div class="val">${created.date}</div><div class="subval">${created.time}</div></div>
+          <div class="field-box" style="background:#fffbeb;border-color:#fcd34d;"><span class="label" style="color:#b45309;">Due Date</span><div class="val">${due.date}</div><div class="subval">${due.time}</div></div>
+          <div class="field-box"><span class="label">Approved At</span><div class="val">${approved.date}</div><div class="subval">${approved.time || approvalStatus}</div></div>
+          <div class="field-box"><span class="label">Delivered / Completed</span><div class="val">${delivered.date}</div><div class="subval">${delivered.time}</div></div>
+        </div>
+      </section>
+
+      <section class="card card-emerald">
+        <div class="card-head">
+          <h2 class="card-title">Financials &amp; Invoicing Breakdown</h2>
+          ${invoiceNo ? `<span class="pill" style="background:#059669;color:#fff;border-color:#059669;">INVOICE #${invoiceNo}</span>` : ""}
+        </div>
+        <div class="grid-6">
+          <div class="field-box"><span class="label">Invoice #</span><div class="val">${invoiceNo ? `#${invoiceNo}` : "—"}</div></div>
+          <div class="field-box"><span class="label">Total Amount</span><div class="val">${formatCurrency(totalAmount)}</div></div>
+          <div class="field-box"><span class="label">Tax / Discount</span><div class="val">${escapeHtml(j.tax ?? j.discount ?? "—")}</div></div>
+          <div class="field-box"><span class="label">Paid / Advance</span><div class="val">${formatCurrency(paidAmount)}</div></div>
+          <div class="field-box"><span class="label">Balance</span><div class="val">${formatCurrency(balance)}</div></div>
+          <div class="field-box" style="background:#059669;color:#fff;"><span class="label" style="color:#d1fae5;">Payment Status</span><div class="val" style="color:#fff;">${status}</div></div>
+        </div>
+      </section>
+
+      <section class="card card-indigo">
+        <div class="card-head">
+          <h2 class="card-title">Specifications &amp; Description</h2>
+          <span class="pill">${jobTitle}</span>
+        </div>
+        <div class="desc-box">${description}</div>
+        ${notes ? `<div class="desc-box" style="margin-top:6px;"><strong>Notes:</strong> ${notes}</div>` : ""}
+      </section>
+    </div>
+
     <div>
-      <h1>Job Order #${escapeHtml(j.jobOrderNumber ?? j.id ?? "—")}</h1>
-      <div class="subtitle">End-to-End Job Summary &bull; Printed ${escapeHtml(new Date().toLocaleString())}</div>
+      <div class="signoff-grid">
+        <div class="signoff-box"><div class="signoff-line">Salesman</div></div>
+        <div class="signoff-box"><div class="signoff-line">Designer</div></div>
+        <div class="signoff-box"><div class="signoff-line">Approved By</div></div>
+      </div>
+      <footer class="footer">
+        <span>Job Flow • End-to-End Job Summary</span>
+        <span>Designed and Developed by <strong>Seyed Ussain Iqbal</strong></span>
+      </footer>
     </div>
-    <div class="badges">
-      <span class="badge">Status: ${escapeHtml(j.status ?? "—")}</span>
-      <span class="badge">Priority: ${escapeHtml(j.priority ?? "—")}</span>
-      ${j.invoiceNumber ? `<span class="badge">Invoice: ${escapeHtml(j.invoiceNumber)}</span>` : ""}
-    </div>
-  </div>
-
-  <section class="card">
-    <h2>Customer &amp; Contact</h2>
-    <div class="grid">
-      ${fieldRow("Customer Name", j.customerName ?? j.clientName)}
-      ${fieldRow("Phone", j.customerPhone ?? j.phone)}
-      ${fieldRow("Email", j.customerEmail ?? j.email)}
-      ${fieldRow("Company / Branch", j.companyName ?? j.branch)}
-      ${fieldRow("Address", j.customerAddress ?? j.address)}
-      ${fieldRow("Job Title", j.title ?? j.jobTitle)}
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Schedule, Ownership &amp; Approval</h2>
-    <div class="grid">
-      ${fieldRow("Created At", formatDate(j.createdAt))}
-      ${fieldRow("Due Date", formatDate(j.dueDate))}
-      ${fieldRow("Last Updated", formatDate(j.updatedAt))}
-      ${fieldRow("Assigned To", j.assignedToName ?? j.assignedTo)}
-      ${fieldRow("Created By", j.createdByName ?? j.createdBy)}
-      ${fieldRow("Approved By", j.approvedByName ?? j.approvedBy)}
-      ${fieldRow("Approved At", formatDate(j.approvedAt))}
-      ${fieldRow("Completed / Delivered", formatDate(j.completedAt ?? j.deliveredAt))}
-      ${fieldRow("Category / Service", j.category ?? j.serviceType)}
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Financials &amp; Invoicing</h2>
-    <div class="grid">
-      ${fieldRow("Invoice Number", j.invoiceNumber)}
-      ${fieldRow("Total Amount", formatCurrency(totalAmount))}
-      ${fieldRow("Paid / Advance", formatCurrency(paidAmount))}
-      ${fieldRow("Balance", formatCurrency(balance))}
-      ${fieldRow("Payment Status", j.paymentStatus)}
-      ${fieldRow("Tax / Discount", j.tax ?? j.discount)}
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Description &amp; Specifications</h2>
-    <div class="grid-2" style="margin-bottom: 8px;">
-      ${fieldRow("Quantity", j.quantity)}
-      ${fieldRow("Dimensions / Size", j.dimensions ?? j.size)}
-    </div>
-    <div class="field">
-      <div class="label">Description</div>
-      <div class="prose">${escapeHtml(j.description ?? "No description provided.")}</div>
-    </div>
-    ${
-      j.notes
-        ? `<div class="field" style="margin-top: 8px;">
-            <div class="label">Notes</div>
-            <div class="prose">${escapeHtml(j.notes)}</div>
-          </div>`
-        : ""
-    }
-  </section>
-
-  ${itemsHtml}
-
-  <div class="footer">
-    <span>Job Flow &bull; End-to-End Job Summary</span>
-    <span>Job ID: ${escapeHtml(j.id ?? "—")}</span>
-  </div>
+  </main>
 </body>
 </html>`;
+}
 
+export function printJobSummary(job: Job) {
+  const html = buildJobSummaryHtml(job);
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";
   iframe.style.right = "0";

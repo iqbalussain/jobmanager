@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Job } from "@/pages/Index";
+import { DeliveredQcDialog } from "./DeliveredQcDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,9 +45,14 @@ const formatStatusLabel = (status: string) =>
 
 export function JobCard({ job, onViewDetails, onStatusChange }: JobCardProps) {
   const isLocked = job.status === "invoiced";
+  const [showQcConfirm, setShowQcConfirm] = useState(false);
 
   const handleStatusChange = (value: string) => {
     if (isLocked) return;
+    if (value === "delivered" && job.status !== "delivered") {
+      setShowQcConfirm(true);
+      return;
+    }
     onStatusChange(job.id, value);
   };
 
@@ -147,6 +154,14 @@ export function JobCard({ job, onViewDetails, onStatusChange }: JobCardProps) {
           </div>
         </div>
       </CardContent>
+      <DeliveredQcDialog
+        open={showQcConfirm}
+        onCancel={() => setShowQcConfirm(false)}
+        onConfirm={() => {
+          setShowQcConfirm(false);
+          onStatusChange(job.id, "delivered");
+        }}
+      />
     </Card>
   );
 }
