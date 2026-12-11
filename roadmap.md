@@ -13,3 +13,6 @@
 - [x] Add the JobFlow launch video to the bottom-right advertising area.
 - [x] Add PayrollSheet promotion using intro.mp4; the user confirmed using it despite Firefox branding.
 - [x] Check desktop/mobile empty-state layout and hosted video playback; authenticated job flows remain unavailable.
+
+## Keyboard shortcuts
+- [x] Alt+N new job, Alt+D/J/A page jumps, listed in welcome popup

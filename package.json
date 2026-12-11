@@ -158,7 +158,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Job Order Management System",
+      "shortcutName": "Job Flow",
       "deleteAppDataOnUninstall": false
     }
   },

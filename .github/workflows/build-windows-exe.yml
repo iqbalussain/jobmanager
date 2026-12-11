@@ -25,12 +25,12 @@ jobs:
       WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
@@ -67,24 +67,53 @@ jobs:
           [IO.File]::WriteAllBytes($certificatePath, $certificateBytes)
           "WIN_CSC_LINK=$certificatePath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      - name: Verify app title and icon
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($pkg.build.productName -ne 'Job Flow') { throw "productName is '$($pkg.build.productName)', expected 'Job Flow'" }
+          if ($pkg.build.nsis.shortcutName -ne 'Job Flow') { throw "Shortcut name must be 'Job Flow'" }
+          if (-not (Select-String -Path electron/main.cjs -Pattern 'const APP_TITLE = "Job Flow"' -Quiet)) { throw 'Window title must be "Job Flow"' }
+          if (-not (Select-String -Path index.html -Pattern '<title>Job Flow</title>' -Quiet)) { throw 'index.html title must be "Job Flow"' }
+          $ico = 'build/icon.ico'
+          if (-not (Test-Path $ico)) { throw "$ico is missing" }
+          $b = [IO.File]::ReadAllBytes($ico)
+          if ($b[0] -ne 0 -or $b[1] -ne 0 -or $b[2] -ne 1 -or $b[3] -ne 0) { throw "$ico is not a valid icon file" }
+          $sizes = 0..([BitConverter]::ToUInt16($b,4)-1) | ForEach-Object { $w = $b[6 + 16*$_]; if ($w -eq 0) { 256 } else { $w } }
+          if ($sizes -notcontains 256) { throw "$ico needs a 256x256 image (has: $($sizes -join ', '))" }
+          Write-Host "Title and icon OK (icon sizes: $($sizes -join ', '))"
+
       - name: Build Windows installer and update metadata
         run: npm run dist:win
         env:
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
 
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem release -Filter 'Job Flow Setup v*.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Installer "Job Flow Setup v<version>.exe" was not produced' }
+          $app = Get-ChildItem release/win-unpacked -Filter 'Job Flow.exe' | Select-Object -First 1
+          if (-not $app) { throw '"Job Flow.exe" missing from release/win-unpacked' }
+          $info = (Get-Item $app.FullName).VersionInfo
+          if ($info.ProductName -ne 'Job Flow') { throw "Executable product name is '$($info.ProductName)'" }
+          Add-Type -AssemblyName System.Drawing
+          if (-not [System.Drawing.Icon]::ExtractAssociatedIcon($app.FullName)) { throw 'Executable has no icon' }
+          Write-Host "Built $($exe.Name); Job Flow.exe product name and icon OK"
+
       - name: Publish installer and update metadata
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release-tag.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
-          name: Job Order Management System ${{ steps.release-tag.outputs.release_tag }}
+          name: Job Flow ${{ steps.release-tag.outputs.release_tag }}
           generate_release_notes: true
           body: |
             ## Installation
 
-            1. Download **Job Order Management System Setup** for Windows from the assets below.
+            1. Download **Job Flow Setup** for Windows from the assets below.
             2. Run the installer and follow the setup wizard. You can choose the installation directory.
-            3. Launch **Job Order Management System** from the Start Menu or desktop shortcut. The app title displays its current version.
+            3. Launch **Job Flow** from the Start Menu or desktop shortcut.
 
             Existing users can install this release over their current installation. The app will also offer supported updates in-app.
 

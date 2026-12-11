@@ -252,6 +252,8 @@ const Index = () => {
     onNew: useCallback(() => setPaletteOpen(true), []),
     onCloseActive: useCallback(() => closeTab(activeId), [closeTab, activeId]),
     onJump: useCallback((index: number) => { const tab = tabs[index]; if (tab) activateTab(tab); }, [tabs, activateTab]),
+    onNewJob: useCallback(() => setIsCreateJobOpen(true), []),
+    onGo: handleViewChange,
   });
 
   const effectiveView: ViewId = activeTab.kind === "job" ? "dashboard" : activeTab.view ?? currentView;

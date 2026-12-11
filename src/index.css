@@ -226,7 +226,7 @@
   .dashboard-shell { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); }
   .smooth-list { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { .smooth-list { scroll-behavior: auto; } }
-  .workspace-scroll { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .workspace-scroll { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   /* The fine-pointer dock auto-hides, so desktop pages can use the full height. */
   @media (hover: hover) and (pointer: fine) {
     .dashboard-shell, .workspace-scroll { padding-bottom: 0; }
@@ -349,3 +349,7 @@
 @keyframes brand-loader-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .brand-loader-bar { animation: brand-loader-slide 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .brand-loader-bar { animation: none; } }
+
+/* Hide scrollbars everywhere while keeping scrolling. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
