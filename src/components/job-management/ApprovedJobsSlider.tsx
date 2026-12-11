@@ -447,7 +447,7 @@ export function ApprovedJobsSlider({
                 <dl className="grid gap-2 text-sm sm:grid-cols-3">
                   <div><dt className="text-xs text-muted-foreground">Approval status</dt><dd className="font-medium capitalize">{currentJob.approval_status?.replace(/_/g, " ") || "Not recorded"}</dd></div>
                   {currentJob.approved_at && <div><dt className="text-xs text-muted-foreground">Approved at</dt><dd className="font-medium">{new Date(currentJob.approved_at).toLocaleString()}</dd></div>}
-                  {currentJob.approved_by && <div><dt className="text-xs text-muted-foreground">Approver ID</dt><dd className="truncate font-medium">{currentJob.approved_by}</dd></div>}
+                  {currentJob.approved_by && <div><dt className="text-xs text-muted-foreground">Approved by</dt><dd className="truncate font-medium">{(currentJob as any).approvedByName || (currentJob as any).approved_by_name || "Authorized Approver"}</dd></div>}
                 </dl>
                 {currentJob.approval_notes && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{currentJob.approval_notes}</p>}
               </section>

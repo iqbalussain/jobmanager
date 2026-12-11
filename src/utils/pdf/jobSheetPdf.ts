@@ -11,8 +11,8 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
   iframe.style.position = "fixed";
   iframe.style.left = "-10000px";
   iframe.style.top = "0";
-  iframe.style.width = "794px";
-  iframe.style.height = "1123px";
+  iframe.style.width = "733px";
+  iframe.style.height = "1062px";
   iframe.style.border = "0";
   document.body.appendChild(iframe);
 
@@ -32,20 +32,25 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
     const target = doc.querySelector(".a4-sheet") as HTMLElement | null;
     if (!target) return;
 
+    await Promise.all(
+      Array.from(doc.images).map((img) =>
+        img.complete ? Promise.resolve() : new Promise<void>((res) => { img.onload = () => res(); img.onerror = () => res(); })
+      )
+    );
+
     const canvas = await html2canvas(target, {
       scale: 2,
       useCORS: true,
+      windowWidth: 733,
       backgroundColor: "#ffffff",
       logging: false,
     });
 
     const imgData = canvas.toDataURL("image/png");
     const pdf = new jsPDF("p", "mm", "a4");
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
     const margin = 8;
-    const usableW = pageWidth - margin * 2;
-    const usableH = Math.min(pageHeight - margin * 2, (canvas.height * usableW) / canvas.width);
+    const usableW = 194;
+    const usableH = Math.min(281, (canvas.height * usableW) / canvas.width);
 
     pdf.addImage(imgData, "PNG", margin, margin, usableW, usableH);
     pdf.save(`Job-Order-${job.jobOrderNumber}.pdf`);

@@ -1,4 +1,5 @@
 import { Job } from "@/pages/Index";
+import faviconUrl from "@/assets/favicon.png";
 
 function escapeHtml(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -70,7 +71,7 @@ export function buildJobSummaryHtml(job: Job): string {
     minute: "2-digit",
   });
 
-  const faviconSrc = "./favicon.png";
+  const faviconSrc = faviconUrl;
 
   return `<!DOCTYPE html>
 <html lang="en">
