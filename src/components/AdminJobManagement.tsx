@@ -156,6 +156,7 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
 
+  const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? null;
   const selectedInvoice = selectedJob?.invoice_number;
   const selectedValue = selectedJob?.total_value;
   const sortedJobs = useMemo(() => [...filteredJobs].sort((a, b) => {
@@ -167,7 +168,6 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
     return sortDirection === "asc" ? comparison : -comparison;
   }), [filteredJobs, sortDirection, sortKey]);
   const pageJobs = sortedJobs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? null;
   const activeFilterCount = [
     searchFilter.trim() !== "",
     salesmanFilter !== "all",
