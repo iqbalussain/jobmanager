@@ -19,6 +19,7 @@ Developed by **Seyed Ussain Iqbal** and published under the **Amitynode** brand.
 - **PDF and print workflows:** generate and print job-related documents.
 - **Windows desktop application:** Electron packages the React app in a
   configurable NSIS installer with Start Menu and desktop shortcuts.
+- **Android and iOS shells:** Capacitor projects are included for native builds.
 - **In-app updates:** packaged Windows users can download and install updates
   published through GitHub Releases.
 - **Operational tools:** notifications, reports, customer records, and
@@ -103,6 +104,32 @@ npm run dist:win
 For code signing, Windows release builds, and SmartScreen guidance, see
 [BUILD-WINDOWS.md](./BUILD-WINDOWS.md).
 
+### Build the Android and iOS apps
+
+Capacitor is configured with the app ID `app.lovable.jobmanager`. After changing
+the web app, build it and copy the updated assets into both native projects:
+
+```bash
+npm run cap:sync
+```
+
+Open the Android project in Android Studio (with the Android SDK installed):
+
+```bash
+npm run android:open
+```
+
+Open the iOS project in Xcode on macOS (with Xcode and CocoaPods installed):
+
+```bash
+npm run ios:open
+```
+
+The native project shells are scaffolded, but signed APK/IPA files have not yet
+been published. The dashboard Downloads menu links to the latest GitHub Release
+for the available Windows installer and marks mobile downloads unavailable
+until those packages are released.
+
 ### Supabase configuration
 
 The Supabase client is currently configured in
@@ -144,6 +171,7 @@ See [CHANGELOG.md](./CHANGELOG.md) for the V1.0-to-V2.0 release highlights.
 - `src/integrations/supabase/` — Supabase client and generated database types
 - `supabase/` — database migrations and Edge Functions
 - `electron/` — Electron main process
+- `android/` and `ios/` — Capacitor native projects
 - `.github/workflows/` — release automation
 
 ## Author & License

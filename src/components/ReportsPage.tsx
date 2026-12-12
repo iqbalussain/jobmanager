@@ -239,7 +239,7 @@ export function ReportsPage() {
   }
 
   return (
-    <div className="workspace-page flex min-h-0 flex-1 flex-col space-y-4 overflow-hidden sm:space-y-6">
+    <div className="workspace-page flex min-h-0 flex-1 flex-col space-y-4 overflow-y-auto sm:space-y-6">
       <PageHeader
         title="Reports & Analytics"
         description="Generate detailed reports and analyze business performance"
@@ -340,11 +340,11 @@ export function ReportsPage() {
       </div>
 
       {/* Report Table */}
-      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <CardHeader className="shrink-0">
+      <Card>
+        <CardHeader>
           <CardTitle className="capitalize">{reportType} Performance Report</CardTitle>
         </CardHeader>
-        <CardContent className="min-h-0 flex-1 overflow-y-auto">
+        <CardContent>
           {isLoading ? (
             <div className="flex items-center justify-center h-32">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>

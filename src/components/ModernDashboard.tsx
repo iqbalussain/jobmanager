@@ -19,7 +19,28 @@ import { LaunchPromotions } from "@/components/dashboard/LaunchPromotions";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { listPendingApprovalJobs } from "@/data/jobs";
-import { AlertCircle, ArrowRight, CalendarClock, Receipt } from "lucide-react";
+import {
+  AlertCircle,
+  Apple,
+  ArrowRight,
+  CalendarClock,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  Globe,
+  MonitorDown,
+  Receipt,
+  Smartphone,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { PageHeader } from "@/components/shell/PageHeader";
 
 interface ModernDashboardProps {
   jobs: Job[];
@@ -327,6 +348,58 @@ function PriorityWorkCenter({
 const alertButton =
   "inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+const LATEST_RELEASE_URL = "https://github.com/iqbalussain/jobmanager/releases/latest";
+
+function AppDownloadsMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="outline" size="sm" className="h-9 gap-2">
+          <Download className="h-4 w-4" aria-hidden />
+          Apps &amp; downloads
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72">
+        <DropdownMenuLabel>Job Flow apps</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled className="gap-2 opacity-70">
+          <Globe className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="flex-1">Web app<span className="block text-xs text-muted-foreground">Already open in this browser</span></span>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="gap-2">
+          <a href={LATEST_RELEASE_URL} target="_blank" rel="noreferrer">
+            <MonitorDown className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1">Windows installer<span className="block text-xs text-muted-foreground">Download from latest release</span></span>
+            <ExternalLink className="ms-auto h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="gap-2">
+          <a href={LATEST_RELEASE_URL} target="_blank" rel="noreferrer">
+            <Smartphone className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1">Android APK<span className="block text-xs text-muted-foreground">Not published yet · check releases</span></span>
+            <ExternalLink className="ms-auto h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="gap-2">
+          <a href={LATEST_RELEASE_URL} target="_blank" rel="noreferrer">
+            <Apple className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1">iPhone / iPad<span className="block text-xs text-muted-foreground">Not published yet · check releases</span></span>
+            <ExternalLink className="ms-auto h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="gap-2">
+          <a href={LATEST_RELEASE_URL} target="_blank" rel="noreferrer">
+            <ExternalLink className="h-4 w-4" aria-hidden />
+            View release assets
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, isActive = true }: ModernDashboardProps) {
   const [queue, setQueue] = useState<WorkQueue>("unapproved");
   const { user } = useAuth();
@@ -390,7 +463,7 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
 
   return (
     <div className="workspace-page reference-dashboard flex flex-col gap-3 text-sm">
-
+      <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
           <Button variant="outline"
