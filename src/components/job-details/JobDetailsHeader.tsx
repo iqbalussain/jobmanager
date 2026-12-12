@@ -49,29 +49,29 @@ export function JobDetailsHeader({
 
   return (
     <>
-      <div className="text-2xl font-bold text-foreground flex items-center gap-2">
-        <FileText className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+      <div className="flex items-center gap-2 text-lg font-bold text-foreground sm:text-2xl">
+        <FileText className="h-6 w-6 shrink-0 text-blue-600 dark:text-blue-300" />
         {isEditMode ? "Edit Job Order" : "Job Order Details"}
       </div>
 
-      <div className="bg-accent p-6 rounded-lg border border-blue-100 dark:border-blue-500/30">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h3 className="text-lg font-semibold text-foreground">Job Order #{job.jobOrderNumber}</h3>
-            <div className="flex gap-2 mt-2">
+      <div className="rounded-lg border border-blue-100 bg-accent p-3 dark:border-blue-500/30 sm:p-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h3 className="break-words text-base font-semibold text-foreground sm:text-lg">Job Order #{job.jobOrderNumber}</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
               <Badge className={getPriorityColor(job.priority)}>
                 {job.priority} priority
               </Badge>
               <StatusBadge status={job.status} />
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
             {isAdmin && !isEditMode && (
               <Button
                 onClick={() => setShowEditLog(true)}
                 variant="outline"
                 size="sm"
-                className="bg-card hover:bg-muted"
+                className="w-full whitespace-nowrap bg-card hover:bg-muted sm:w-auto"
               >
                 <History className="w-4 h-4 me-2" />
                 Log
@@ -81,7 +81,7 @@ export function JobDetailsHeader({
               onClick={onShareWhatsApp}
               disabled={isSharing}
               variant="outline"
-              className="bg-green-50 dark:bg-green-500/15 hover:bg-green-100 border-green-200 dark:border-green-500/30 text-green-700 dark:text-green-300"
+              className="w-full whitespace-nowrap border-green-200 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-500/30 dark:bg-green-500/15 dark:text-green-300 sm:w-auto"
             >
               <MessageCircle className="w-4 h-4 me-2" />
               {isSharing ? 'Sharing...' : 'WhatsApp'}
@@ -89,7 +89,7 @@ export function JobDetailsHeader({
             <Button
               onClick={() => printJobSummary(job)}
               variant="outline"
-              className="bg-card hover:bg-muted"
+              className="w-full whitespace-nowrap bg-card hover:bg-muted sm:w-auto"
             >
               <Printer className="w-4 h-4 me-2" />
               Print Summary
@@ -97,7 +97,7 @@ export function JobDetailsHeader({
             <Button
               onClick={() => downloadJobSheetPdf(job)}
               variant="outline"
-              className="bg-card hover:bg-muted"
+              className="w-full whitespace-nowrap bg-card hover:bg-muted sm:w-auto"
             >
               <FileText className="w-4 h-4 me-2" />
               Download PDF

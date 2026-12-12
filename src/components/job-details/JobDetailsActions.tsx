@@ -13,11 +13,12 @@ export function JobDetailsActions({ isEditMode, isLoading, onClose, onSave }: Jo
   if (!isEditMode) return null;
 
   return (
-    <div className="flex gap-2 justify-end pt-4 border-t border-border">
+    <div className="grid grid-cols-2 gap-2 border-t border-border pt-4 sm:flex sm:justify-end">
       <Button
         variant="outline"
         onClick={onClose}
         disabled={isLoading}
+        className="w-full whitespace-nowrap sm:w-auto"
       >
         <XIcon className="w-4 h-4 me-2" />
         Cancel
@@ -25,7 +26,7 @@ export function JobDetailsActions({ isEditMode, isLoading, onClose, onSave }: Jo
       <Button
         onClick={onSave}
         disabled={isLoading}
-        className="bg-primary hover:bg-primary/90 text-primary-foreground"
+        className="w-full whitespace-nowrap bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
       >
         <Save className="w-4 h-4 me-2" />
         {isLoading ? 'Saving...' : 'Save Changes'}
