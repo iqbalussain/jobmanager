@@ -5,7 +5,7 @@ import type { Job } from "@/pages/Index";
 import { DashPanel } from "@/components/dashboard/DashPanel";
 import { cn } from "@/lib/utils";
 import { formatOmaniRial } from "@/utils/currency";
-import { gsap, useCountUp, useGSAP, useMotionOK } from "@/lib/motion";
+import { useCountUp } from "@/lib/motion";
 
 const DAY = 86_400_000;
 const DAYS = 30;
@@ -34,13 +34,7 @@ export function RevenueTrend({ jobs, className }: { jobs: Job[]; className?: str
 
   const num = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const ok = useMotionOK();
   useCountUp(num, total, formatOmaniRial);
-  useGSAP(() => {
-    if (!ok.current || !box.current) return;
-    const rtl = getComputedStyle(box.current).direction === "rtl";
-    gsap.from(box.current, { clipPath: rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", duration: 0.7, ease: "power2.out", clearProps: "clipPath" });
-  }, { scope: box });
 
   const up = (delta ?? 0) >= 0;
   return (

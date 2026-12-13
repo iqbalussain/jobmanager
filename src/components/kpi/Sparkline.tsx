@@ -1,16 +1,9 @@
 import { useRef } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
-import { gsap, useGSAP, useMotionOK } from "@/lib/motion";
 
-/** Tiny time series. Recharts draws it; GSAP reveals it. Color comes from the parent's text color. */
+/** Tiny time series. Color comes from the parent's text color. */
 export function Sparkline({ data, label }: { data: number[]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
-  const ok = useMotionOK();
-  useGSAP(() => {
-    if (!ok.current || !box.current) return;
-    const rtl = getComputedStyle(box.current).direction === "rtl";
-    gsap.from(box.current, { clipPath: rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", duration: 0.9, ease: "power2.out", clearProps: "clipPath" });
-  }, { scope: box });
 
   const points = data.map((v, i) => ({ i, v }));
   return (

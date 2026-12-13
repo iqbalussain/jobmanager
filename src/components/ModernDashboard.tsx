@@ -41,8 +41,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { DashboardChristmasPresentation } from "@/components/christmas/SeasonalEffects";
-import { ChristmasIntro } from "@/components/christmas/ChristmasIntro";
 
 interface ModernDashboardProps {
   jobs: Job[];
@@ -465,9 +463,10 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
 
   return (
     <div className="workspace-page reference-dashboard relative isolate flex flex-col gap-3 text-sm">
-      <ChristmasIntro />
       <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
-      <DashboardChristmasPresentation />
+      <div className="seasonal-greeting-wrap shrink-0" aria-label="Seasonal greeting">
+        <p className="seasonal-greeting">Merry Christmas! Wishing you a season of growth and prosperity.</p>
+      </div>
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
           <Button variant="outline"

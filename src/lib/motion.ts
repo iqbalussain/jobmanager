@@ -25,13 +25,10 @@ export function useMotionOK() {
 }
 /** Counts a number up inside `ref` on mount and whenever `value` changes. Static under reduced motion. */
 export function useCountUp(ref: RefObject<HTMLElement>, value: number, format: (n: number) => string) {
-  const ok = useMotionOK();
   useGSAP(() => {
     const el = ref.current;
     if (!el) return;
-    if (!ok.current) { el.textContent = format(value); return; }
-    const state = { v: 0 };
-    gsap.to(state, { v: value, duration: 0.9, ease: "power2.out", onUpdate: () => { el.textContent = format(state.v); } });
+    el.textContent = format(value);
   }, { dependencies: [value] });
 }
 

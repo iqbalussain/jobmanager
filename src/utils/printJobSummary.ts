@@ -29,7 +29,7 @@ function formatCurrency(value: unknown): string {
 }
 
 export function buildJobSummaryHtml(job: Job): string {
-  const j = job as Record<string, any>;
+  const j = job as unknown as Record<string, unknown>;
   const jobNum = escapeHtml(j.jobOrderNumber ?? j.id ?? "—");
   const status = escapeHtml((j.status ?? "pending").toString().replace(/_/g, " ").toUpperCase());
   const priority = escapeHtml((j.priority ?? "medium").toString().toUpperCase());
@@ -59,7 +59,17 @@ export function buildJobSummaryHtml(job: Job): string {
       ? Number(totalAmount) - Number(paidAmount)
       : j.balance;
 
-  const description = escapeHtml(j.descriptionPlain ?? j.description ?? "No description provided.");
+  const rawDescription = String(
+    j.descriptionPlain ??
+    j.description_plain ??
+    j.description ??
+    j.jobOrderDetails ??
+    j.job_order_details ??
+    ""
+  );
+  const description = rawDescription.trim()
+    ? escapeHtml(rawDescription)
+    : "No description provided.";
   const notes = j.notes ? escapeHtml(j.notes) : "";
   const approvalStatus = escapeHtml((j.approvalStatus ?? j.approval_status ?? "pending").toString().toUpperCase());
 

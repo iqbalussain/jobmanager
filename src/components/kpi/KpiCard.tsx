@@ -36,7 +36,7 @@ export function KpiCard({ label, value, format, hint, icon: Icon, tone, delta, s
   const up = (delta ?? 0) >= 0;
 
   return (
-    <div data-kpi className={cn(`kpi-${tone}`, "flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-card transition-shadow duration-200 hover:shadow-md")}>
+    <div data-kpi className={cn(`kpi-${tone}`, "flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-card")}>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"><Icon className={cn("kpi-icon h-7 w-7 shrink-0 rounded-md p-1.5")} aria-hidden /><span className="truncate">{label}</span></div>
         <div ref={num} className="mt-0.5 break-words text-lg font-semibold tabular-nums tracking-normal sm:text-xl">{format(value)}</div>

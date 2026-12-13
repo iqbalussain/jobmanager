@@ -211,7 +211,7 @@ export function ReportsPage() {
 
   if (error) {
     return (
-      <div className="workspace-page flex min-h-0 flex-1 flex-col space-y-4 overflow-y-auto sm:space-y-6">
+      <div className="workspace-page flex min-h-0 flex-1 flex-col space-y-4 overflow-y-auto overscroll-contain sm:space-y-6">
         <PageHeader title="Reports & Analytics" description="Generate detailed reports and analyze business performance" />
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Reports &amp; Analytics</h1>

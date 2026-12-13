@@ -6,7 +6,9 @@ import {
   ArrowUpDown,
   Calendar as CalendarIcon,
   Download,
+  Eye,
   Loader2,
+  Pencil,
   RefreshCw,
   RotateCcw,
   Search,
@@ -31,6 +33,8 @@ import { useToast } from "@/hooks/use-toast";
 import { updateJobInCache } from "@/services/syncService";
 import { cn } from "@/lib/utils";
 import { formatOmaniRial } from "@/utils/currency";
+import { JobDetails } from "@/components/JobDetails";
+import { transformDexieJobOrder } from "@/utils/jobOrderTransforms";
 
 const PAGE_SIZE = 50;
 const JOB_STATUSES: JobStatus[] = [
@@ -94,6 +98,8 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
   const [isSavingInspector, setIsSavingInspector] = useState(false);
   const [isBatchUpdating, setIsBatchUpdating] = useState(false);
   const [jumpPage, setJumpPage] = useState("");
+  const [fullDetailsJob, setFullDetailsJob] = useState<Job | null>(null);
+  const [fullDetailsEditMode, setFullDetailsEditMode] = useState(false);
 
   const filters: JobFilters = {
     status: statusFilter,
@@ -320,13 +326,14 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
             <TableHead><SortButton label="Status" column="status" /></TableHead>
             <TableHead className="text-end"><SortButton label="Value" column="total_value" /></TableHead>
             <TableHead><SortButton label="Invoice" column="invoice_number" /></TableHead>
+            <TableHead className="w-24 text-end">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableRow><TableCell colSpan={9} className="py-12 text-center text-muted-foreground"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading local job cache…</TableCell></TableRow>
+            <TableRow><TableCell colSpan={10} className="py-12 text-center text-muted-foreground"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading local job cache…</TableCell></TableRow>
           ) : pageJobs.length === 0 ? (
-            <TableRow><TableCell colSpan={9} className="py-12 text-center text-muted-foreground">No jobs match these filters.</TableCell></TableRow>
+            <TableRow><TableCell colSpan={10} className="py-12 text-center text-muted-foreground">No jobs match these filters.</TableCell></TableRow>
           ) : pageJobs.map((job) => (
             <TableRow
               key={job.id}
@@ -347,6 +354,38 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
               <TableCell><StatusBadge status={job.status} /></TableCell>
               <TableCell className="whitespace-nowrap text-end font-mono tabular-nums">{formatOmaniRial(job.total_value)}</TableCell>
               <TableCell className="max-w-28 truncate font-mono">{job.invoice_number || "—"}</TableCell>
+              <TableCell className="text-end">
+                <div className="flex justify-end gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={`View job ${job.job_order_number}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setFullDetailsJob(transformDexieJobOrder(job));
+                      setFullDetailsEditMode(false);
+                    }}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={`Edit job ${job.job_order_number}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setFullDetailsJob(transformDexieJobOrder(job));
+                      setFullDetailsEditMode(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </div>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -427,7 +466,35 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
                 <h2 className="truncate font-mono text-sm font-semibold">{selectedJob.job_order_number}</h2>
                 <p className="mt-1 truncate text-xs text-muted-foreground">{selectedJob.customer_name || "Unknown Customer"}</p>
               </div>
-              <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0" aria-label="Close inspector" onClick={() => setSelectedJobId(null)}><X className="h-4 w-4" /></Button>
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label="View full job details"
+                  onClick={() => {
+                    setFullDetailsJob(transformDexieJobOrder(selectedJob));
+                    setFullDetailsEditMode(false);
+                  }}
+                >
+                  <Eye className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label="Edit full job details"
+                  onClick={() => {
+                    setFullDetailsJob(transformDexieJobOrder(selectedJob));
+                    setFullDetailsEditMode(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Close inspector" onClick={() => setSelectedJobId(null)}><X className="h-4 w-4" /></Button>
+              </div>
             </div>
             <div className="space-y-4 py-4">
               <div className="flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Status</span><Select value={selectedJob.status} onValueChange={(value) => {
@@ -478,6 +545,15 @@ export function AdminJobManagement({ onStatusUpdate, onStatusChange, onJobDataUp
           <Button variant="outline" size="sm" className="h-7 px-2" disabled={page >= totalPages || isLoading} onClick={() => setPage((value) => value + 1)}>Next</Button>
         </div>
       </footer>
+      <JobDetails
+        isOpen={fullDetailsJob !== null}
+        onClose={() => setFullDetailsJob(null)}
+        job={fullDetailsJob}
+        isEditMode={fullDetailsEditMode}
+        onJobUpdated={() => {
+          void refresh();
+        }}
+      />
     </div>
   );
 }

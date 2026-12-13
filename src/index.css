@@ -733,3 +733,10 @@
 @media (prefers-reduced-motion: reduce) {
   .reference-dashboard > header::after { animation: none; display: none; }
 }
+
+/* Static dashboard mode: remove entrance, hover, seasonal, and chart motion. */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
