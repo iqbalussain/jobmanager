@@ -22,6 +22,8 @@ import { useTabShortcuts } from "@/components/shell/useTabShortcuts";
 import { adminModalForView, VIEW_META, pathToView, type AdminModalId, type ViewId } from "@/components/shell/navItems";
 import { useTabs, tabUrl, type AppTab } from "@/hooks/useTabs";
 import Unauthorized from "./Unauthorized";
+import { ChristmasSuccessDialog } from "@/components/christmas/ChristmasSuccessDialog";
+import type { JobOrderRecord } from "@/types/jobOrder";
 
 // Lazy loaded components for performance
 const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
@@ -127,6 +129,7 @@ const Index = () => {
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
   const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
+  const [createdJobForGreeting, setCreatedJobForGreeting] = useState<JobOrderRecord | null>(null);
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -380,6 +383,17 @@ const Index = () => {
       <CreateJobOrderDialog
         open={isCreateJobOpen}
         onOpenChange={setIsCreateJobOpen}
+        onJobCreated={setCreatedJobForGreeting}
+      />
+      <ChristmasSuccessDialog
+        job={createdJobForGreeting}
+        onClose={() => setCreatedJobForGreeting(null)}
+        onViewJob={(job) => {
+          setCreatedJobForGreeting(null);
+          setIsCreateJobOpen(false);
+          openJob(job.id, job.job_order_number);
+          go(`${VIEW_META.dashboard.path}?job=${encodeURIComponent(job.id)}`);
+        }}
       />
     </>
   );

@@ -57,16 +57,28 @@ export function LoginPage() {
 
   return (
     <div className="login-shell grid min-h-[100dvh] lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-[#14122e] to-violet-900 text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
+      <aside className="relative flex min-h-[17rem] flex-col justify-end overflow-hidden bg-gradient-to-br from-slate-950 via-[#14122e] to-violet-900 p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
         <div className="relative max-w-md space-y-3">
+          <div className="overflow-hidden rounded-xl border border-red-300/25 bg-[#b51f32] shadow-lg shadow-black/20">
+            <video
+              className="block aspect-video max-h-52 w-full object-contain sm:max-h-64"
+              src="/Vid%201.mp4"
+              muted
+              playsInline
+              autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+              loop
+              preload="metadata"
+              aria-label="Festive Christmas character carrying gift bags"
+            />
+          </div>
           <JobFlowMark className="h-12 w-12" />
           <h2 className="text-h1 text-white">Every job, from quote to invoice, in one calm place.</h2>
           <p className="text-white/80">Approvals, designers, production and billing, all in step.</p>
         </div>
       </aside>
-      <div className="flex min-h-[100dvh] items-center justify-center bg-background/70 p-4 sm:p-8 lg:min-h-0">
+      <div className="flex min-h-[calc(100dvh-17rem)] items-center justify-center bg-background/70 p-4 sm:p-8 lg:min-h-0">
       <Card className="login-card w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">

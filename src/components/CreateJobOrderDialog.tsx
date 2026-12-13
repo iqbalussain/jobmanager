@@ -8,13 +8,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { JobFormWithImageUpload } from "@/components/job-form/JobFormWithImageUpload";
+import type { JobOrderRecord } from "@/types/jobOrder";
 
 interface CreateJobOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onJobCreated?: (job: JobOrderRecord) => void;
 }
 
-export function CreateJobOrderDialog({ open, onOpenChange }: CreateJobOrderDialogProps) {
+export function CreateJobOrderDialog({ open, onOpenChange, onJobCreated }: CreateJobOrderDialogProps) {
   const [isCreating, setIsCreating] = useState(false);
   const handleClose = () => {
     onOpenChange(false);
@@ -33,7 +35,7 @@ export function CreateJobOrderDialog({ open, onOpenChange }: CreateJobOrderDialo
             Complete the guided steps, review the details, then create the job.
           </DialogDescription>
         </DialogHeader>
-        <JobFormWithImageUpload onCancel={handleClose} onCreatingChange={setIsCreating} />
+        <JobFormWithImageUpload onCancel={handleClose} onCreatingChange={setIsCreating} onJobCreated={onJobCreated} />
       </DialogContent>
     </Dialog>
   );

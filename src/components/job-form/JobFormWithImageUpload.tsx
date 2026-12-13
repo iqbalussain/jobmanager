@@ -18,6 +18,7 @@ import { JobTitleDropdown } from "@/components/dropdowns/JobTitleDropdown";
 import { ImageUploader } from "@/components/image-upload/ImageUploader";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateJobOrder } from "@/hooks/useCreateJobOrder";
+import type { JobOrderRecord } from "@/types/jobOrder";
 import { useDropdownData } from "@/hooks/useDropdownData";
 import { BranchSection } from "./BranchSection";
 import { CustomerSection } from "./CustomerSection";
@@ -128,9 +129,10 @@ function SummaryField({ label, children }: { label: string; children: ReactNode 
 interface JobFormWithImageUploadProps {
   onCancel?: () => void;
   onCreatingChange?: (creating: boolean) => void;
+  onJobCreated?: (job: JobOrderRecord) => void;
 }
 
-export function JobFormWithImageUpload({ onCancel, onCreatingChange }: JobFormWithImageUploadProps) {
+export function JobFormWithImageUpload({ onCancel, onCreatingChange, onJobCreated }: JobFormWithImageUploadProps) {
   const { toast } = useToast();
   const { createJobOrder, isCreating } = useCreateJobOrder();
   const { customers, designers, salesmen, jobTitles } = useDropdownData();
@@ -245,6 +247,7 @@ export function JobFormWithImageUpload({ onCancel, onCreatingChange }: JobFormWi
       });
 
       track("project.job_created", { priority: formData.priority, status: formData.status, item_count: jobItems.length });
+      onJobCreated?.(newJob);
       setCreatedJobId(newJob.id);
       setIsUploadStage(true);
     } catch (error) {
