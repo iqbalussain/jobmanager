@@ -366,6 +366,16 @@
     0% { transform: translate3d(0, -0.5rem, 0); }
     100% { transform: translate3d(1.5rem, 105vh, 0); }
   }
+  .seasonal-greeting-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
   .seasonal-greeting {
     position: relative;
     z-index: 1;
@@ -676,14 +686,21 @@
 .reference-dashboard > header {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 12px;
+}
+.reference-dashboard > header > * {
+  position: relative;
+  z-index: 1;
 }
 .reference-dashboard > header::after {
   position: absolute;
+  z-index: 0;
   inset-block: 0;
   inset-inline-start: -55%;
   width: 38%;
+  border-radius: 12px;
+  clip-path: inset(0 round 12px);
   content: "";
   pointer-events: none;
   background: linear-gradient(105deg, transparent, hsl(43 92% 76% / .2), transparent);
