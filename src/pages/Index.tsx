@@ -15,14 +15,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobDetailsPanel } from "@/components/shell/JobDetailsPanel";
 import { BackOfficeWorkspace } from "@/components/admin/BackOfficeWorkspace";
+import { EnterStagger } from "@/components/shell/EnterStagger";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { BrandLoader } from "@/components/shell/BrandLoader";
 import { useTabShortcuts } from "@/components/shell/useTabShortcuts";
 import { adminModalForView, VIEW_META, pathToView, type AdminModalId, type ViewId } from "@/components/shell/navItems";
 import { useTabs, tabUrl, type AppTab } from "@/hooks/useTabs";
 import Unauthorized from "./Unauthorized";
-import { ChristmasSuccessDialog } from "@/components/christmas/ChristmasSuccessDialog";
-import type { JobOrderRecord } from "@/types/jobOrder";
 
 // Lazy loaded components for performance
 const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
@@ -128,7 +127,6 @@ const Index = () => {
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
   const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
-  const [createdJobForGreeting, setCreatedJobForGreeting] = useState<JobOrderRecord | null>(null);
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -314,7 +312,7 @@ const Index = () => {
               )}
               <div className={`flex min-h-0 flex-1 flex-col ${fillsViewport || tab.view === "reports" ? "overflow-hidden" : "overflow-y-auto"}`}>
                 <Suspense fallback={<PageSkeleton />}>
-                  <div className="flex min-h-0 flex-1 flex-col">
+                  <EnterStagger className="flex min-h-0 flex-1 flex-col">
                     <WorkspaceTabContent
                       tab={tab}
                       active={active}
@@ -330,7 +328,7 @@ const Index = () => {
                       onClose={closeTab}
                       onOpenAdminModal={setActiveAdminModal}
                     />
-                  </div>
+                  </EnterStagger>
                 </Suspense>
               </div>
             </div>
@@ -382,17 +380,6 @@ const Index = () => {
       <CreateJobOrderDialog
         open={isCreateJobOpen}
         onOpenChange={setIsCreateJobOpen}
-        onJobCreated={setCreatedJobForGreeting}
-      />
-      <ChristmasSuccessDialog
-        job={createdJobForGreeting}
-        onClose={() => setCreatedJobForGreeting(null)}
-        onViewJob={(job) => {
-          setCreatedJobForGreeting(null);
-          setIsCreateJobOpen(false);
-          openJob(job.id, job.job_order_number);
-          go(`${VIEW_META.dashboard.path}?job=${encodeURIComponent(job.id)}`);
-        }}
       />
     </>
   );

@@ -221,7 +221,7 @@ export async function updateJobOrder(
   }
 
   const finalUpdates: JobOrderUpdate =
-    (updates.status as string) === 'delivered'
+    updates.status === 'delivered'
       ? {
           ...updates,
           approval_status: updates.approval_status ?? 'approved',

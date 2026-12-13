@@ -16,9 +16,3 @@
 
 ## Keyboard shortcuts
 - [x] Alt+N new job, Alt+D/J/A page jumps, listed in welcome popup
-
-## Christmas login and confirmation
-- [x] Place the provided login video behind the whole page and keep the form readable.
-- [x] Reuse existing successful-job popup with the provided Santa video blended into a light surface.
-- [x] Share live snowfall between login and dashboard, respecting reduced motion.
-- [ ] Verify desktop/mobile login and popup playback; check compilation.

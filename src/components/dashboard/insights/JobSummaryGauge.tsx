@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef } from "react";
 import { DashPanel } from "@/components/dashboard/DashPanel";
-import { useCountUp } from "@/lib/motion";
+import { gsap, useCountUp, useGSAP, useMotionOK } from "@/lib/motion";
 
 const GROUPS = [
   { label: "Pending", color: "hsl(var(--tone-peach-fg))", statuses: ["pending"] },
@@ -18,7 +18,7 @@ const arc = (from: number, to: number) => {
   return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${R} ${R} 0 ${to - from > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 };
 
-/** Donut chart of open jobs by status. */
+/** Donut chart of open jobs by status. Hand-built SVG, drawn in by GSAP. */
 export function JobSummaryGauge({ counts, className }: { counts: Record<string, number>; className?: string }) {
   const gradientPrefix = useId().replace(/:/g, "");
   const gradientId = (label: string) => `${gradientPrefix}-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -44,7 +44,12 @@ export function JobSummaryGauge({ counts, className }: { counts: Record<string, 
 
   const svg = useRef<SVGSVGElement>(null);
   const num = useRef<HTMLDivElement>(null);
+  const ok = useMotionOK();
   useCountUp(num, total, (n) => String(Math.round(n)));
+  useGSAP(() => {
+    if (!ok.current || !svg.current) return;
+    gsap.fromTo(svg.current.querySelectorAll("path[data-seg]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.out", stagger: 0.06 });
+  }, { scope: svg, dependencies: [total] });
 
   return (
     <DashPanel title="Jobs by status" className={className} action={<span className="text-xs text-muted-foreground">open jobs</span>} bodyClassName="flex items-center gap-3 overflow-visible p-3">
