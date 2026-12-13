@@ -1,4 +1,4 @@
-name: Validate JobFlow pull request
+name: Validate JobFlow
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
       - main
   push:
     branches:
-      - feat/christmas-dashboard-experience
+      - main
 
 permissions:
   contents: read
