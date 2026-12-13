@@ -348,16 +348,17 @@
     pointer-events: none;
   }
   .christmas-snow-layer { position: absolute; inset: 0; overflow: hidden; }
-  .christmas-snow-layer-far { opacity: .28; filter: blur(1.2px); }
-  .christmas-snow-layer-middle { opacity: .58; filter: blur(.45px); }
-  .christmas-snow-layer-near { opacity: .9; filter: drop-shadow(0 0 5px rgb(255 255 255 / .65)); }
+  .christmas-snow-layer-far { opacity: .48; filter: blur(1px); }
+  .christmas-snow-layer-middle { opacity: .78; filter: blur(.3px); }
+  .christmas-snow-layer-near { opacity: 1; filter: drop-shadow(0 0 6px rgb(132 180 224 / .72)); }
   .christmas-snowflake {
     position: absolute;
     top: -0.5rem;
     border-radius: 9999px;
-    background: #fff;
-    box-shadow: 0 0 5px rgb(217 173 80 / 0.8);
-    filter: blur(0.35px);
+    background: linear-gradient(135deg, #fff 0%, #eaf6ff 58%, #c8e5ff 100%);
+    border: 1px solid rgb(255 255 255 / .9);
+    box-shadow: 0 0 7px rgb(117 171 221 / .72), 0 0 2px rgb(255 255 255 / .95);
+    filter: blur(0.15px);
     animation-name: christmas-snowfall;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
