@@ -237,19 +237,35 @@
       radial-gradient(34rem 22rem at 5% 0%, hsl(263 88% 90% / 0.45), transparent 72%),
       radial-gradient(30rem 20rem at 100% 100%, hsl(204 90% 87% / 0.36), transparent 72%);
   }
-  /* Login: brand-red panel on the left half, clean white behind the form. */
+  /* Full-window video stays behind both columns, including on touch screens. */
+  .login-shell { background: #8b1728; }
+  .login-background-video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: -2;
+  }
+  .login-background-shade {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(38 8 14 / 0.72), rgb(38 8 14 / 0.3));
+    pointer-events: none;
+    z-index: -1;
+  }
   .login-brand-panel {
-    background-color: #b51f32;
-    background-image:
-      radial-gradient(26rem 20rem at 82% 6%, rgb(255 255 255 / 0.18), transparent 68%),
-      linear-gradient(155deg, #c9243a 0%, #b51f32 52%, #7d1423 100%);
+    background: transparent;
   }
   .login-form-side {
-    background-color: hsl(var(--card));
+    background: transparent;
   }
   .login-card {
-    border-color: hsl(var(--border));
-    background: hsl(var(--card));
+    border-color: hsl(var(--border) / 0.65);
+    background: hsl(var(--card) / 0.93);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 18px 48px rgb(18 16 40 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.7);
   }
   @media (max-width: 767px) {
@@ -257,12 +273,12 @@
     .app-wallpaper { padding-top: env(safe-area-inset-top, 0px); }
     .app-footer { display: flex; }
     .login-shell {
-      background-color: hsl(var(--card));
+      background-color: #8b1728;
       background-image: none;
     }
     .login-card {
       border-color: hsl(var(--border));
-      background: hsl(var(--card));
+      background: hsl(var(--card) / 0.93);
       box-shadow: 0 18px 48px rgb(18 16 40 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.7);
     }
   }
@@ -325,7 +341,7 @@
   }
 
   .christmas-snowfall {
-    position: absolute;
+    position: fixed;
     z-index: 20;
     inset: 0;
     overflow: hidden;
@@ -336,6 +352,7 @@
     top: -0.5rem;
     border-radius: 9999px;
     background: #fff;
+    box-shadow: 0 0 5px rgb(217 173 80 / 0.8);
     filter: blur(0.35px);
     animation-name: christmas-snowfall;
     animation-timing-function: linear;
@@ -477,20 +494,19 @@
   .christmas-gift-stage {
     position: relative;
     display: flex;
-    min-height: 9.5rem;
+    min-height: 12rem;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid rgb(217 173 80 / 0.24);
-    border-radius: 1rem;
-    background: linear-gradient(125deg, rgb(181 31 50 / 0.3), rgb(16 28 53 / 0.3));
+    isolation: isolate;
   }
   .christmas-gift-video {
     display: block;
-    width: min(100%, 22rem);
-    max-height: 9.5rem;
-    border-radius: 0.75rem;
-    background: #b51f32;
+    width: min(100%, 16rem);
+    max-height: 16rem;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse at center, black 48%, transparent 72%);
+    mask-image: radial-gradient(ellipse at center, black 48%, transparent 72%);
     object-fit: contain;
   }
   .christmas-gift-box {

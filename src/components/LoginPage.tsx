@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
+import loginVideo from "@/assets/videos/login-christmas.mp4.asset.json";
+import { ChristmasSnowfall } from "@/components/christmas/SeasonalEffects";
 
 export function LoginPage() {
   const { signIn, signUp } = useAuth();
@@ -56,23 +58,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login-shell grid min-h-[100dvh] lg:grid-cols-2">
-      <aside className="login-brand-panel relative flex min-h-[17rem] flex-col justify-end overflow-hidden p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
-        <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-white/20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-[#7d1423]/60 blur-3xl" />
+    <div className="login-shell relative isolate grid min-h-[100dvh] lg:grid-cols-2">
+      <video
+        className="login-background-video"
+        src={loginVideo.url}
+        muted
+        playsInline
+        autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
+        loop
+        preload="auto"
+        aria-label="Christmas login background"
+      />
+      <div className="login-background-shade" aria-hidden="true" />
+      <ChristmasSnowfall />
+      <aside className="login-brand-panel relative flex min-h-[17rem] flex-col justify-center p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
         <div className="relative max-w-md space-y-3">
-          <div className="overflow-hidden rounded-xl border border-white/25 bg-[#8b1728] shadow-lg shadow-black/20">
-            <video
-              className="block aspect-video max-h-52 w-full object-contain sm:max-h-64"
-              src="/Vid%201.mp4"
-              muted
-              playsInline
-              autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
-              loop
-              preload="metadata"
-              aria-label="Festive Christmas character carrying gift bags"
-            />
-          </div>
           <JobFlowMark className="h-12 w-12" />
           <h2 className="text-h1 text-white">Every job, from quote to invoice, in one calm place.</h2>
           <p className="text-white/80">Approvals, designers, production and billing, all in step.</p>
@@ -86,7 +86,7 @@ export function LoginPage() {
               <JobFlowMark className="h-12 w-12" />
             </div>
           </div>
-          <CardTitle className="text-2xl">JobFlow</CardTitle>
+          <CardTitle className="text-2xl">Job Flow</CardTitle>
           <CardDescription>Job order management for print shops</CardDescription>
         </CardHeader>
 

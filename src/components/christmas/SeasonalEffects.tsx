@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { CHRISTMAS_SETTINGS } from "@/lib/christmasSeason";
+import santaVideo from "@/assets/videos/christmas-confirmation.mp4.asset.json";
 
 const GREETINGS = [
   "Santa is checking the job orders!",
@@ -10,7 +11,7 @@ const GREETINGS = [
   "Christmas wishes to all our clients and employees!",
 ];
 
-export function DashboardChristmasPresentation() {
+export function ChristmasSnowfall() {
   const active = useChristmasSeason();
   const snowflakes = useMemo(
     () => Array.from({ length: 45 }, () => ({
@@ -22,13 +23,10 @@ export function DashboardChristmasPresentation() {
     })),
     [],
   );
-  const greeting = useMemo(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)], []);
-
-  if (!active) return null;
+  if (!active || !CHRISTMAS_SETTINGS.snowfall || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
 
   return (
     <>
-      {CHRISTMAS_SETTINGS.snowfall && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && (
         <div className="christmas-snowfall" aria-hidden="true">
           {snowflakes.map((flake, index) => (
             <i
@@ -45,10 +43,15 @@ export function DashboardChristmasPresentation() {
             />
           ))}
         </div>
-      )}
-      <p className="seasonal-greeting" aria-label="Seasonal greeting">{greeting}</p>
     </>
   );
+}
+
+export function DashboardChristmasPresentation() {
+  const active = useChristmasSeason();
+  const greeting = useMemo(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)], []);
+  if (!active) return null;
+  return <><ChristmasSnowfall /><p className="seasonal-greeting" aria-label="Seasonal greeting">{greeting}</p></>;
 }
 
 export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
@@ -112,7 +115,7 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
       {videoUnavailable && <span className="christmas-santa-fallback">🎅</span>}
       <video
         ref={videoRef}
-        src="/261868_medium.mp4"
+        src={santaVideo.url}
         muted
         playsInline
         preload="none"
