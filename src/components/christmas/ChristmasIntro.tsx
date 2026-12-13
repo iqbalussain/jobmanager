@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { CHRISTMAS_SETTINGS } from "@/lib/christmasSeason";
@@ -10,27 +10,77 @@ const INTRO_KEY = "jobflow-christmas-intro-seen-2026";
 export function ChristmasIntro() {
   const seasonActive = useChristmasSeason();
   const [visible, setVisible] = useState(false);
+  const skipButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!seasonActive || !CHRISTMAS_SETTINGS.enabled) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (window.sessionStorage.getItem(INTRO_KEY) === "1") return;
-      window.sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      // If storage is unavailable, the intro still works for this visit.
-    }
-    setVisible(true);
+
+    // The app can show its daily welcome or another workflow dialog on startup.
+    // Wait until those dialogs close instead of stacking two modal experiences.
+    const tryShowIntro = () => {
+      const anotherDialogOpen = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'))
+        .some((dialog) => dialog.getAttribute("data-state") !== "closed");
+      if (anotherDialogOpen) return;
+
+      try {
+        if (window.sessionStorage.getItem(INTRO_KEY) === "1") {
+          observer.disconnect();
+          return;
+        }
+        window.sessionStorage.setItem(INTRO_KEY, "1");
+      } catch {
+        // If storage is unavailable, show the intro once for this mount.
+      }
+
+      observer.disconnect();
+      setVisible(true);
+    };
+
+    const observer = new MutationObserver(tryShowIntro);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["role", "data-state"],
+    });
+    const initialCheck = window.setTimeout(tryShowIntro, 300);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(initialCheck);
+    };
   }, [seasonActive]);
 
   useEffect(() => {
     if (!visible) return;
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
     document.body.style.overflow = "hidden";
-    const timer = window.setTimeout(() => setVisible(false), 9500);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setVisible(false);
+      } else if (event.key === "Tab") {
+        // The Skip Intro control is the only interactive element in this scene.
+        event.preventDefault();
+        skipButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    const focusTimer = window.setTimeout(() => skipButtonRef.current?.focus(), 0);
+    const closeTimer = window.setTimeout(() => setVisible(false), 9500);
+
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.clearTimeout(timer);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.clearTimeout(focusTimer);
+      window.clearTimeout(closeTimer);
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [visible]);
 
@@ -50,7 +100,7 @@ export function ChristmasIntro() {
         <p className="christmas-intro-eyebrow">A season of gratitude & new beginnings</p>
         <h1 id="christmas-intro-title">Merry Christmas!</h1>
         <p className="christmas-intro-subtitle">Wishing you bright ideas, smooth workflows and a successful year ahead.</p>
-        <Button onClick={() => setVisible(false)} className="christmas-intro-skip" variant="outline">
+        <Button ref={skipButtonRef} onClick={() => setVisible(false)} className="christmas-intro-skip" variant="outline">
           Skip intro <span aria-hidden="true">→</span>
         </Button>
       </div>
