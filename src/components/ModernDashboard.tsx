@@ -466,8 +466,8 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
   return (
     <div className="workspace-page reference-dashboard relative isolate flex flex-col gap-3 text-sm">
       <ChristmasIntro />
-      <DashboardChristmasPresentation />
       <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
+      <DashboardChristmasPresentation />
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
           <Button variant="outline"
