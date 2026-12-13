@@ -643,7 +643,7 @@
 }
 .christmas-intro-moon { position:absolute; width:clamp(90px,13vw,170px); aspect-ratio:1; border-radius:50%; right:14%; top:12%; background:radial-gradient(circle at 35% 35%,#fff9df,#e6d9ad 65%,#b5c4cf); box-shadow:0 0 70px rgba(255,238,190,.22); opacity:.85; }
 .christmas-intro-snowline { position:absolute; inset:auto -10% -18% -10%; height:42%; border-radius:50% 50% 0 0; background:linear-gradient(160deg,#e9f4f3,#9bbac7 72%,#547c8d); box-shadow:0 -24px 80px rgba(221,245,255,.14); }
-.christmas-intro-flight { position:absolute; top:24%; left:-42%; display:flex; align-items:center; gap:18px; white-space:nowrap; font-size:clamp(25px,4vw,48px); filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:christmas-sleigh-flight 7.5s 0.4s cubic-bezier(.2,.65,.3,1) both; }
+.christmas-intro-flight { position:absolute; top:24%; left:-42%; display:flex; align-items:center; gap:18px; white-space:nowrap; font-size:clamp(25px,4vw,48px); filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:christmas-intro-sleigh-flight 7.5s 0.4s cubic-bezier(.2,.65,.3,1) both; }
 .christmas-intro-reindeer { font-size:.72em; }
 .christmas-intro-content { position:relative; z-index:2; width:min(92vw,720px); padding:2rem; text-align:center; animation:christmas-content-rise 1s .5s both; }
 .christmas-intro-mark { display:flex; justify-content:center; margin-bottom:1.1rem; filter:drop-shadow(0 0 22px rgba(255,220,145,.3)); }
@@ -656,7 +656,7 @@
 @keyframes christmas-intro-fade-in { from {opacity:0} to {opacity:1} }
 @keyframes christmas-content-rise { from {opacity:0; transform:translateY(24px)} to {opacity:1; transform:translateY(0)} }
 @keyframes christmas-stars-drift { from {background-position:0 0} to {background-position:360px 260px} }
-@keyframes christmas-sleigh-flight { 0% {transform:translate3d(0,0,0) rotate(-4deg)} 45% {transform:translate3d(75vw,-24px,0) rotate(2deg)} 100% {transform:translate3d(155vw,10px,0) rotate(-2deg)} }
+@keyframes christmas-intro-sleigh-flight { 0% {transform:translate3d(0,0,0) rotate(-4deg)} 45% {transform:translate3d(75vw,-24px,0) rotate(2deg)} 100% {transform:translate3d(155vw,10px,0) rotate(-2deg)} }
 @media (max-width: 640px) {
   .christmas-intro-moon { right:8%; top:10%; }
   .christmas-intro-flight { top:20%; }
@@ -665,4 +665,56 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .jobflow-christmas-intro, .christmas-intro-stars, .christmas-intro-flight, .christmas-intro-content { animation:none !important; }
+}
+
+
+/* Christmas dashboard atmosphere: layered depth, restrained header shimmer and player. */
+.reference-dashboard > header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.reference-dashboard > header::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -55%;
+  width: 38%;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent, hsl(43 92% 76% / .2), transparent);
+  transform: skewX(-18deg);
+  animation: christmas-header-shimmer 8s ease-in-out infinite;
+}
+@keyframes christmas-header-shimmer {
+  0%, 65%, 100% { inset-inline-start: -55%; opacity: 0; }
+  72% { opacity: .85; }
+  88% { inset-inline-start: 120%; opacity: 0; }
+}
+.christmas-play-trigger {
+  min-height: 2rem;
+  border-color: rgb(217 173 80 / .35);
+  background: hsl(var(--card) / .72);
+  color: hsl(var(--foreground));
+  box-shadow: 0 3px 12px rgb(16 28 53 / .08);
+}
+.christmas-play-trigger:hover {
+  border-color: rgb(217 173 80 / .7);
+  background: hsl(var(--card));
+  box-shadow: 0 5px 16px rgb(16 28 53 / .12);
+}
+.christmas-player-dialog { box-shadow: 0 24px 80px rgb(16 28 53 / .4); }
+.christmas-player-video {
+  display: block;
+  width: 100%;
+  max-height: min(68dvh, 620px);
+  background: #071426;
+  object-fit: contain;
+}
+@media (max-width: 640px) {
+  .seasonal-greeting-wrap { align-items: flex-start; }
+  .christmas-play-trigger { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-dashboard > header::after { animation: none; display: none; }
 }
