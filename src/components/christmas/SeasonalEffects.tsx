@@ -134,8 +134,12 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
       Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'))
         .some((dialog) => dialog.getAttribute("data-state") !== "closed");
 
+    const anotherVideoIsPlaying = () =>
+      Array.from(document.querySelectorAll("video"))
+        .some((video) => video !== videoRef.current && !video.paused && !video.ended);
+
     const pauseForOverlay = () => {
-      if (document.visibilityState !== "visible" || hasBlockingDialog()) {
+      if (document.visibilityState !== "visible" || hasBlockingDialog() || anotherVideoIsPlaying()) {
         setFlying(false);
       }
     };
@@ -148,13 +152,14 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
       attributeFilter: ["role", "data-state"],
     });
     document.addEventListener("visibilitychange", pauseForOverlay);
+    document.addEventListener("play", pauseForOverlay, true);
 
     const schedule = () => {
       const interval = CHRISTMAS_SETTINGS.santaMinimumIntervalMs +
         Math.random() * (CHRISTMAS_SETTINGS.santaMaximumIntervalMs - CHRISTMAS_SETTINGS.santaMinimumIntervalMs);
       timer = window.setTimeout(() => {
         const focusedControl = document.activeElement?.closest("form, button, [role='button'], [role='tab'], a, input, textarea, select");
-        if (active && !hasBlockingDialog() && !focusedControl && document.visibilityState === "visible") {
+        if (active && !hasBlockingDialog() && !anotherVideoIsPlaying() && !focusedControl && document.visibilityState === "visible") {
           setVideoUnavailable(false);
           setFlying(true);
           timer = window.setTimeout(schedule, 12_500);
@@ -169,6 +174,7 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
       active = false;
       observer.disconnect();
       document.removeEventListener("visibilitychange", pauseForOverlay);
+      document.removeEventListener("play", pauseForOverlay, true);
       window.clearTimeout(timer);
     };
   }, [seasonActive]);
