@@ -40,9 +40,9 @@ function makeSnowflakes(count: number): Snowflake[] {
 export function ChristmasSnowfall() {
   const active = useChristmasSeason();
   const layers = useMemo(() => ({
-    far: makeSnowflakes(24),
-    middle: makeSnowflakes(16),
-    near: makeSnowflakes(9),
+    far: makeSnowflakes(34),
+    middle: makeSnowflakes(26),
+    near: makeSnowflakes(16),
   }), []);
 
   if (!active || !CHRISTMAS_SETTINGS.snowfall ||
