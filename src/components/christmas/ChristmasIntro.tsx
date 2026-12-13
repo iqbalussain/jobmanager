@@ -5,7 +5,7 @@ import { CHRISTMAS_SETTINGS } from "@/lib/christmasSeason";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { Button } from "@/components/ui/button";
 
-const INTRO_KEY = "jobflow-christmas-intro-seen-2026";
+const INTRO_KEY = "jobflow-christmas-intro-seen-2026-v2";
 
 export function ChristmasIntro() {
   const seasonActive = useChristmasSeason();
