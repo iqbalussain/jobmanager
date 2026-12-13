@@ -15,7 +15,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobDetailsPanel } from "@/components/shell/JobDetailsPanel";
 import { BackOfficeWorkspace } from "@/components/admin/BackOfficeWorkspace";
-import { EnterStagger } from "@/components/shell/EnterStagger";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { BrandLoader } from "@/components/shell/BrandLoader";
 import { useTabShortcuts } from "@/components/shell/useTabShortcuts";
@@ -315,7 +314,7 @@ const Index = () => {
               )}
               <div className={`flex min-h-0 flex-1 flex-col ${fillsViewport || tab.view === "reports" ? "overflow-hidden" : "overflow-y-auto"}`}>
                 <Suspense fallback={<PageSkeleton />}>
-                  <EnterStagger className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex min-h-0 flex-1 flex-col">
                     <WorkspaceTabContent
                       tab={tab}
                       active={active}
@@ -331,7 +330,7 @@ const Index = () => {
                       onClose={closeTab}
                       onOpenAdminModal={setActiveAdminModal}
                     />
-                  </EnterStagger>
+                  </div>
                 </Suspense>
               </div>
             </div>
