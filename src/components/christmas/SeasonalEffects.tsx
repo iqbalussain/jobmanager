@@ -95,7 +95,6 @@ export function DashboardChristmasPresentation() {
           Play Christmas greeting
         </Button>
       </div>
-      <FlyingSanta seasonActive={active} />
       <Dialog open={playerOpen} onOpenChange={setPlayerOpen}>
         <DialogContent className="christmas-player-dialog w-[calc(100%-2rem)] max-w-2xl overflow-hidden border-amber-300/40 bg-[#101c35] p-0 text-white">
           <DialogHeader className="px-5 pt-5 text-left">
@@ -131,13 +130,31 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
 
     let active = true;
     let timer = 0;
+    const hasBlockingDialog = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'))
+        .some((dialog) => dialog.getAttribute("data-state") !== "closed");
+
+    const pauseForOverlay = () => {
+      if (document.visibilityState !== "visible" || hasBlockingDialog()) {
+        setFlying(false);
+      }
+    };
+
+    const observer = new MutationObserver(pauseForOverlay);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["role", "data-state"],
+    });
+    document.addEventListener("visibilitychange", pauseForOverlay);
+
     const schedule = () => {
       const interval = CHRISTMAS_SETTINGS.santaMinimumIntervalMs +
         Math.random() * (CHRISTMAS_SETTINGS.santaMaximumIntervalMs - CHRISTMAS_SETTINGS.santaMinimumIntervalMs);
       timer = window.setTimeout(() => {
-        const importantDialogOpen = document.querySelector('[role="dialog"][data-state="open"]');
         const focusedControl = document.activeElement?.closest("form, button, [role='button'], [role='tab'], a, input, textarea, select");
-        if (active && !importantDialogOpen && !focusedControl && document.visibilityState === "visible") {
+        if (active && !hasBlockingDialog() && !focusedControl && document.visibilityState === "visible") {
           setVideoUnavailable(false);
           setFlying(true);
           timer = window.setTimeout(schedule, 12_500);
@@ -150,6 +167,8 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
     schedule();
     return () => {
       active = false;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", pauseForOverlay);
       window.clearTimeout(timer);
     };
   }, [seasonActive]);
