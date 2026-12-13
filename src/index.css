@@ -626,3 +626,43 @@
 /* Hide scrollbars everywhere while keeping scrolling. */
 * { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+
+/* JobFlow Christmas cinematic intro — presentation-only; dashboard data remains untouched. */
+.jobflow-christmas-intro {
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden; display: grid; place-items: center;
+  color: #f8f5ed; background:
+    radial-gradient(ellipse at 50% 72%, rgba(29, 83, 104, .55), transparent 48%),
+    linear-gradient(180deg, #071426 0%, #102b46 58%, #1a4055 100%);
+  isolation: isolate; animation: christmas-intro-fade-in .7s ease both;
+}
+.christmas-intro-stars {
+  position: absolute; inset: 0; opacity: .75;
+  background-image: radial-gradient(2px 2px at 12% 18%, #fff 60%, transparent), radial-gradient(1px 1px at 26% 43%, #fff 60%, transparent), radial-gradient(2px 2px at 72% 16%, #fff 60%, transparent), radial-gradient(1px 1px at 88% 38%, #fff 60%, transparent), radial-gradient(1px 1px at 61% 51%, #fff 60%, transparent), radial-gradient(2px 2px at 42% 12%, #fff 60%, transparent);
+  background-size: 360px 260px; animation: christmas-stars-drift 18s linear infinite;
+}
+.christmas-intro-moon { position:absolute; width:clamp(90px,13vw,170px); aspect-ratio:1; border-radius:50%; right:14%; top:12%; background:radial-gradient(circle at 35% 35%,#fff9df,#e6d9ad 65%,#b5c4cf); box-shadow:0 0 70px rgba(255,238,190,.22); opacity:.85; }
+.christmas-intro-snowline { position:absolute; inset:auto -10% -18% -10%; height:42%; border-radius:50% 50% 0 0; background:linear-gradient(160deg,#e9f4f3,#9bbac7 72%,#547c8d); box-shadow:0 -24px 80px rgba(221,245,255,.14); }
+.christmas-intro-flight { position:absolute; top:24%; left:-42%; display:flex; align-items:center; gap:18px; white-space:nowrap; font-size:clamp(25px,4vw,48px); filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:christmas-sleigh-flight 7.5s 0.4s cubic-bezier(.2,.65,.3,1) both; }
+.christmas-intro-reindeer { font-size:.72em; }
+.christmas-intro-content { position:relative; z-index:2; width:min(92vw,720px); padding:2rem; text-align:center; animation:christmas-content-rise 1s .5s both; }
+.christmas-intro-mark { display:flex; justify-content:center; margin-bottom:1.1rem; filter:drop-shadow(0 0 22px rgba(255,220,145,.3)); }
+.christmas-intro-eyebrow { color:#e8d6a9; font-size:.72rem; font-weight:700; letter-spacing:.24em; text-transform:uppercase; }
+.jobflow-christmas-intro h1 { margin:.65rem 0; color:#fff8e8; font-family:Georgia,serif; font-size:clamp(2.8rem,8vw,6.2rem); line-height:1.05; letter-spacing:-.045em; text-shadow:0 8px 40px rgba(0,0,0,.35); }
+.christmas-intro-subtitle { max-width:540px; margin:1rem auto 1.8rem; color:#d5e4eb; font-size:clamp(.95rem,2vw,1.15rem); }
+.christmas-intro-skip { border-color:rgba(255,255,255,.4); color:#fff; background:rgba(255,255,255,.08); backdrop-filter:blur(12px); }
+.christmas-intro-skip:hover { color:#fff; background:rgba(255,255,255,.18); }
+.christmas-intro-footer { position:absolute; z-index:2; bottom:24px; left:0; right:0; text-align:center; color:rgba(226,239,243,.55); font-size:.62rem; letter-spacing:.25em; }
+@keyframes christmas-intro-fade-in { from {opacity:0} to {opacity:1} }
+@keyframes christmas-content-rise { from {opacity:0; transform:translateY(24px)} to {opacity:1; transform:translateY(0)} }
+@keyframes christmas-stars-drift { from {background-position:0 0} to {background-position:360px 260px} }
+@keyframes christmas-sleigh-flight { 0% {transform:translate3d(0,0,0) rotate(-4deg)} 45% {transform:translate3d(75vw,-24px,0) rotate(2deg)} 100% {transform:translate3d(155vw,10px,0) rotate(-2deg)} }
+@media (max-width: 640px) {
+  .christmas-intro-moon { right:8%; top:10%; }
+  .christmas-intro-flight { top:20%; }
+  .christmas-intro-content { padding:1.25rem; }
+  .christmas-intro-eyebrow { letter-spacing:.12em; font-size:.62rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jobflow-christmas-intro, .christmas-intro-stars, .christmas-intro-flight, .christmas-intro-content { animation:none !important; }
+}
