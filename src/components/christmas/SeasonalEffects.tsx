@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { CHRISTMAS_SETTINGS } from "@/lib/christmasSeason";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import santaVideo from "@/assets/videos/christmas-confirmation.mp4.asset.json";
 
 const GREETINGS = [
@@ -11,24 +19,40 @@ const GREETINGS = [
   "Christmas wishes to all our clients and employees!",
 ];
 
+type Snowflake = {
+  left: string;
+  delay: string;
+  duration: string;
+  size: string;
+  opacity: string;
+};
+
+function makeSnowflakes(count: number): Snowflake[] {
+  return Array.from({ length: count }, () => ({
+    left: `${Math.random() * 100}%`,
+    delay: `${-Math.random() * 16}s`,
+    duration: `${12 + Math.random() * 14}s`,
+    size: `${2 + Math.random() * 3}px`,
+    opacity: `${0.22 + Math.random() * 0.48}`,
+  }));
+}
+
 export function ChristmasSnowfall() {
   const active = useChristmasSeason();
-  const snowflakes = useMemo(
-    () => Array.from({ length: 45 }, () => ({
-      left: `${Math.random() * 100}%`,
-      delay: `${-Math.random() * 12}s`,
-      duration: `${9 + Math.random() * 8}s`,
-      size: `${2 + Math.random() * 4}px`,
-      opacity: `${0.2 + Math.random() * 0.5}`,
-    })),
-    [],
-  );
-  if (!active || !CHRISTMAS_SETTINGS.snowfall || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const layers = useMemo(() => ({
+    far: makeSnowflakes(24),
+    middle: makeSnowflakes(16),
+    near: makeSnowflakes(9),
+  }), []);
+
+  if (!active || !CHRISTMAS_SETTINGS.snowfall ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
 
   return (
-    <>
-        <div className="christmas-snowfall" aria-hidden="true">
-          {snowflakes.map((flake, index) => (
+    <div className="christmas-snowfall" aria-hidden="true">
+      {(["far", "middle", "near"] as const).map((depth) => (
+        <div className={`christmas-snow-layer christmas-snow-layer-${depth}`} key={depth}>
+          {layers[depth].map((flake, index) => (
             <i
               key={index}
               className="christmas-snowflake"
@@ -43,15 +67,56 @@ export function ChristmasSnowfall() {
             />
           ))}
         </div>
-    </>
+      ))}
+    </div>
   );
 }
 
 export function DashboardChristmasPresentation() {
   const active = useChristmasSeason();
   const greeting = useMemo(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)], []);
+  const [playerOpen, setPlayerOpen] = useState(false);
+
   if (!active) return null;
-  return <><ChristmasSnowfall /><p className="seasonal-greeting" aria-label="Seasonal greeting">{greeting}</p></>;
+
+  return (
+    <>
+      <ChristmasSnowfall />
+      <div className="seasonal-greeting-wrap">
+        <p className="seasonal-greeting" aria-label="Seasonal greeting">{greeting}</p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="christmas-play-trigger"
+          onClick={() => setPlayerOpen(true)}
+        >
+          <span aria-hidden="true">▶</span>
+          Play Christmas greeting
+        </Button>
+      </div>
+      <FlyingSanta seasonActive={active} />
+      <Dialog open={playerOpen} onOpenChange={setPlayerOpen}>
+        <DialogContent className="christmas-player-dialog w-[calc(100%-2rem)] max-w-2xl overflow-hidden border-amber-300/40 bg-[#101c35] p-0 text-white">
+          <DialogHeader className="px-5 pt-5 text-left">
+            <DialogTitle className="text-xl text-white">A little Christmas magic</DialogTitle>
+            <DialogDescription className="text-slate-300">
+              A seasonal greeting from the JobFlow team.
+            </DialogDescription>
+          </DialogHeader>
+          <video
+            className="christmas-player-video"
+            src={santaVideo.url}
+            controls
+            playsInline
+            preload="metadata"
+            autoPlay
+            onEnded={() => setPlayerOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
@@ -107,9 +172,7 @@ export function FlyingSanta({ seasonActive }: { seasonActive: boolean }) {
     <div
       className={`christmas-flying-santa${flying ? " is-flying" : ""}`}
       aria-hidden="true"
-      onAnimationEnd={() => {
-        setFlying(false);
-      }}
+      onAnimationEnd={() => setFlying(false)}
     >
       <span className="christmas-star-trail">✦ · ✧ · ✦</span>
       {videoUnavailable && <span className="christmas-santa-fallback">🎅</span>}
