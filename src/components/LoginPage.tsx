@@ -57,11 +57,11 @@ export function LoginPage() {
 
   return (
     <div className="login-shell grid min-h-[100dvh] lg:grid-cols-2">
-      <aside className="relative flex min-h-[17rem] flex-col justify-end overflow-hidden bg-gradient-to-br from-slate-950 via-[#14122e] to-violet-900 p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
-        <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
+      <aside className="login-brand-panel relative flex min-h-[17rem] flex-col justify-end overflow-hidden p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
+        <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-white/20 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-[#7d1423]/60 blur-3xl" />
         <div className="relative max-w-md space-y-3">
-          <div className="overflow-hidden rounded-xl border border-red-300/25 bg-[#b51f32] shadow-lg shadow-black/20">
+          <div className="overflow-hidden rounded-xl border border-white/25 bg-[#8b1728] shadow-lg shadow-black/20">
             <video
               className="block aspect-video max-h-52 w-full object-contain sm:max-h-64"
               src="/Vid%201.mp4"
@@ -78,7 +78,7 @@ export function LoginPage() {
           <p className="text-white/80">Approvals, designers, production and billing, all in step.</p>
         </div>
       </aside>
-      <div className="flex min-h-[calc(100dvh-17rem)] items-center justify-center bg-background/70 p-4 sm:p-8 lg:min-h-0">
+      <div className="login-form-side flex min-h-[calc(100dvh-17rem)] items-center justify-center p-4 sm:p-8 lg:min-h-0">
       <Card className="login-card w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">

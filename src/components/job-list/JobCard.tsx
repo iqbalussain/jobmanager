@@ -49,7 +49,7 @@ export function JobCard({ job, onViewDetails, onStatusChange }: JobCardProps) {
 
   const handleStatusChange = (value: string) => {
     if (isLocked) return;
-    if (value === "delivered" && job.status !== "delivered") {
+    if ((value as string) === "delivered" && (job.status as string) !== "delivered") {
       setShowQcConfirm(true);
       return;
     }

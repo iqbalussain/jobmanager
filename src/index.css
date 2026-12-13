@@ -237,22 +237,33 @@
       radial-gradient(34rem 22rem at 5% 0%, hsl(263 88% 90% / 0.45), transparent 72%),
       radial-gradient(30rem 20rem at 100% 100%, hsl(204 90% 87% / 0.36), transparent 72%);
   }
+  /* Login: brand-red panel on the left half, clean white behind the form. */
+  .login-brand-panel {
+    background-color: #b51f32;
+    background-image:
+      radial-gradient(26rem 20rem at 82% 6%, rgb(255 255 255 / 0.18), transparent 68%),
+      linear-gradient(155deg, #c9243a 0%, #b51f32 52%, #7d1423 100%);
+  }
+  .login-form-side {
+    background-color: hsl(var(--card));
+  }
+  .login-card {
+    border-color: hsl(var(--border));
+    background: hsl(var(--card));
+    box-shadow: 0 18px 48px rgb(18 16 40 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  }
   @media (max-width: 767px) {
     .dashboard-shell, .workspace-scroll { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
     .app-wallpaper { padding-top: env(safe-area-inset-top, 0px); }
     .app-footer { display: flex; }
     .login-shell {
-      background-color: hsl(var(--background));
-      background-image:
-        radial-gradient(38rem 28rem at 5% 0%, hsl(263 88% 90% / 0.72), transparent 70%),
-        radial-gradient(32rem 24rem at 100% 100%, hsl(204 90% 87% / 0.62), transparent 72%);
+      background-color: hsl(var(--card));
+      background-image: none;
     }
     .login-card {
-      border-color: hsl(var(--primary) / 0.14);
-      background: hsl(var(--card) / 0.88);
-      box-shadow: 0 22px 60px hsl(258 45% 30% / 0.14), inset 0 1px 0 hsl(0 0% 100% / 0.72);
-      -webkit-backdrop-filter: blur(18px) saturate(1.25);
-      backdrop-filter: blur(18px) saturate(1.25);
+      border-color: hsl(var(--border));
+      background: hsl(var(--card));
+      box-shadow: 0 18px 48px rgb(18 16 40 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.7);
     }
   }
   @media (max-width: 360px) {
