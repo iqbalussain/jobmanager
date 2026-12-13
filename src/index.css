@@ -347,6 +347,10 @@
     overflow: hidden;
     pointer-events: none;
   }
+  .christmas-snow-layer { position: absolute; inset: 0; overflow: hidden; }
+  .christmas-snow-layer-far { opacity: .28; filter: blur(1.2px); }
+  .christmas-snow-layer-middle { opacity: .58; filter: blur(.45px); }
+  .christmas-snow-layer-near { opacity: .9; filter: drop-shadow(0 0 5px rgb(255 255 255 / .65)); }
   .christmas-snowflake {
     position: absolute;
     top: -0.5rem;
