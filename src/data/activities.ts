@@ -20,11 +20,12 @@ export async function listRecentActivities(): Promise<ActivityRecord[]> {
     .limit(10);
 
   if (error) throw error;
-  if (data.length === 0) return [];
+  const activities = data ?? [];
+  if (activities.length === 0) return [];
 
-  const profiles = await getProfileNames([...new Set(data.map((activity) => activity.user_id))]);
+  const profiles = await getProfileNames([...new Set(activities.map((activity) => activity.user_id))]);
   const names = new Map(profiles.map((profile) => [profile.id, profile.full_name]));
-  return data.map((activity) => ({
+  return activities.map((activity) => ({
     ...activity,
     user_name: names.get(activity.user_id) || 'Unknown User',
   }));

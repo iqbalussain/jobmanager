@@ -12,7 +12,7 @@ export async function listCustomers(): Promise<Customer[]> {
     .order('name');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getCustomerName(id: string): Promise<string | null> {
@@ -35,7 +35,7 @@ export async function searchCustomers(query: string): Promise<Customer[]> {
     .limit(20);
   
   if (error) throw error;
-  return data || [];
+  return data ?? [];
 }
 
 export async function createCustomer(name: string): Promise<Customer> {

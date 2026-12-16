@@ -18,12 +18,13 @@ export async function listJobOrderLogs(jobOrderId: string): Promise<JobOrderLogE
     .limit(100);
 
   if (error) throw error;
-  if (logs.length === 0) return [];
+  const entries = logs ?? [];
+  if (entries.length === 0) return [];
 
-  const profiles = await getProfileNames([...new Set(logs.map((log) => log.changed_by))]);
+  const profiles = await getProfileNames([...new Set(entries.map((log) => log.changed_by))]);
   const profileNames = new Map(profiles.map((profile) => [profile.id, profile.full_name]));
 
-  return logs.map((log) => ({
+  return entries.map((log) => ({
     ...log,
     user_name: profileNames.get(log.changed_by) || 'Unknown User',
   }));

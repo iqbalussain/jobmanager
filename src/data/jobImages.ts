@@ -32,7 +32,7 @@ export async function listJobImages(jobOrderId: string) {
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function addJobImageAttachment(attachment: TablesInsert<'job_order_attachments'>) {

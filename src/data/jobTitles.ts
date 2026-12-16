@@ -12,7 +12,7 @@ export async function listJobTitles(): Promise<JobTitle[]> {
     .order('job_title_id');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listJobTitlesWithCreatedAt() {
@@ -22,7 +22,7 @@ export async function listJobTitlesWithCreatedAt() {
     .order('job_title_id');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getJobTitleName(id: string): Promise<string | null> {
@@ -45,7 +45,7 @@ export async function searchJobTitles(query: string): Promise<JobTitle[]> {
     .limit(20);
   
   if (error) throw error;
-  return data || [];
+  return data ?? [];
 }
 
 export async function createJobTitle(title: string): Promise<JobTitle> {

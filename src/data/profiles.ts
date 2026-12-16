@@ -73,7 +73,7 @@ export async function getProfileNames(ids: string[]) {
     .in('id', ids);
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function getProfilesByIds(ids: string[]) {
@@ -84,7 +84,7 @@ export async function getProfilesByIds(ids: string[]) {
     .in('id', ids);
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listProfilesForAdministration() {
@@ -94,7 +94,7 @@ export async function listProfilesForAdministration() {
     .order('full_name');
 
   if (error) throw error;
-  return data.map((profile) => ({
+  return (data ?? []).map((profile) => ({
     ...profile,
     role: profile.role || 'employee',
   }));
@@ -108,7 +108,7 @@ export async function listDesigners() {
     .order('full_name');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listSalesmen() {
@@ -119,7 +119,7 @@ export async function listSalesmen() {
     .order('full_name');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listDesignerProfiles() {
@@ -130,7 +130,7 @@ export async function listDesignerProfiles() {
     .order('full_name');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listProfilesWithDetails(role?: 'designer' | 'salesman') {
@@ -142,7 +142,7 @@ export async function listProfilesWithDetails(role?: 'designer' | 'salesman') {
   if (role) query = query.eq('role', role);
   const { data, error } = await query;
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function listProfilesForExport() {
@@ -151,7 +151,7 @@ export async function listProfilesForExport() {
     .select('id, full_name, email, phone, role, branch, department, is_active, created_at');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function updateProfile(id: string, updates: ProfileUpdate): Promise<void> {
@@ -181,7 +181,7 @@ export async function listUserRoleIds(role: UserRole) {
     .eq('role', role);
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
 
 export async function hasUserRole(userId: string, role: UserRole): Promise<boolean> {
@@ -206,5 +206,5 @@ export async function listProfilesByIds(ids: string[], roleToExclude: NonNullabl
     .order('full_name');
 
   if (error) throw error;
-  return data;
+  return data ?? [];
 }
