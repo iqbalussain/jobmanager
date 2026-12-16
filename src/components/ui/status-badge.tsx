@@ -19,11 +19,14 @@ export function StatusBadge({ status, className }: { status: string; className?:
       if (prevStatusRef.current === status) return;
       prevStatusRef.current = status;
       if (!motionOk.current || !badgeRef.current) return;
-      gsap.fromTo(
-        badgeRef.current,
-        { scale: 0.92, boxShadow: "0 0 0 4px hsl(var(--primary) / 0.35)" },
-        { scale: 1, boxShadow: "0 0 0 0px hsl(var(--primary) / 0)", duration: 0.45, ease: MOTION_EASE.spring }
-      );
+      const primary = getComputedStyle(badgeRef.current).getPropertyValue("--primary").trim().match(/^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?%)\s+(\d+(?:\.\d+)?%)$/);
+      const fromVars: gsap.TweenVars = primary
+        ? { scale: 0.92, boxShadow: `0 0 0 4px hsla(${primary[1]}, ${primary[2]}, ${primary[3]}, 0.35)` }
+        : { scale: 0.92 };
+      const toVars: gsap.TweenVars = primary
+        ? { scale: 1, boxShadow: `0 0 0 0px hsla(${primary[1]}, ${primary[2]}, ${primary[3]}, 0)`, duration: 0.45, ease: MOTION_EASE.spring, clearProps: "transform,boxShadow" }
+        : { scale: 1, duration: 0.45, ease: MOTION_EASE.spring, clearProps: "transform" };
+      gsap.fromTo(badgeRef.current, fromVars, toVars);
     },
     { scope: badgeRef, dependencies: [status] }
   );
