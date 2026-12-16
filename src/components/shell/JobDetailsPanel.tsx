@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { downloadJobSheetPdf } from "@/utils/pdf/jobSheetPdf";
+import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
 import { FileDown } from "lucide-react";
 import { format } from "date-fns";
 import { MessageCircle, X } from "lucide-react";
@@ -44,6 +46,20 @@ const fmtDate = (v?: string | null) => { const d = v ? new Date(v) : null; retur
 /** Job workspace shown inside a job tab. Same hook, same data calls, same writes as the dialog. */
 export function JobDetailsPanel({ job, loading, isEditMode = false, isActive = true, onClose }: Props) {
   const d = useJobDetails({ job, isEditMode, onClose, isOpen: isActive });
+  const panelRef = useRef<HTMLDivElement>(null);
+  const motionOk = useMotionOK();
+
+  useGSAP(
+    () => {
+      if (!motionOk.current || !panelRef.current || !job?.id || !isActive) return;
+      gsap.fromTo(
+        panelRef.current,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.24, ease: MOTION_EASE.out }
+      );
+    },
+    { scope: panelRef, dependencies: [job?.id, isActive] }
+  );
 
   if (!job) {
     return (
