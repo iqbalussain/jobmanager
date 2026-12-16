@@ -3,7 +3,7 @@ import { downloadJobSheetPdf } from "@/utils/pdf/jobSheetPdf";
 import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
 import { FileDown } from "lucide-react";
 import { format } from "date-fns";
-import { MessageCircle, X } from "lucide-react";
+import { Download, MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -97,6 +97,7 @@ export function JobDetailsPanel({ job, loading, isEditMode = false, isActive = t
           <>
           <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={d.handleShareWhatsApp} disabled={d.isSharing}><MessageCircle className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">{d.isSharing ? "Sharing…" : "WhatsApp"}</span><span className="sr-only sm:hidden">Share on WhatsApp</span></Button>
           <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => downloadJobSheetPdf(job)}><FileDown className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Download PDF</span><span className="sr-only sm:hidden">Download PDF</span></Button>
+          <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={d.handleExportPDF} disabled={d.isExporting}><Download className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">{d.isExporting ? "Exporting…" : "Export PDF"}</span><span className="sr-only sm:hidden">Export PDF</span></Button>
           <Button type="button" variant="ghost" size="sm" className="h-8 gap-1.5" onClick={onClose}><X className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Close tab</span><span className="sr-only sm:hidden">Close tab</span></Button>
           </>
         )}

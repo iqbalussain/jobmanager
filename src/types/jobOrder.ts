@@ -62,8 +62,6 @@ export interface DashboardJob {
   createdAt: string;
   branch?: string;
   jobOrderDetails?: string;
-  description?: string;
-  descriptionPlain?: string;
   invoiceNumber?: string;
   invoicedAt?: string;
   totalValue?: number;

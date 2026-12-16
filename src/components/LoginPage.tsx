@@ -8,8 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
-import loginVideo from "@/assets/videos/login-christmas.mp4.asset.json";
-import { ChristmasSnowfall } from "@/components/christmas/SeasonalEffects";
 
 export function LoginPage() {
   const { signIn, signUp } = useAuth();
@@ -58,27 +56,17 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login-shell relative isolate grid min-h-[100dvh] lg:grid-cols-2">
-      <video
-        className="login-background-video"
-        src={loginVideo.url}
-        muted
-        playsInline
-        autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
-        loop
-        preload="auto"
-        aria-label="Christmas login background"
-      />
-      <div className="login-background-shade" aria-hidden="true" />
-      <ChristmasSnowfall />
-      <aside className="login-brand-panel relative flex min-h-[17rem] flex-col justify-center p-5 text-white sm:p-8 lg:min-h-0 lg:p-12">
+    <div className="login-shell grid min-h-[100dvh] lg:grid-cols-2">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-[#14122e] to-violet-900 text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
+        <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
         <div className="relative max-w-md space-y-3">
           <JobFlowMark className="h-12 w-12" />
           <h2 className="text-h1 text-white">Every job, from quote to invoice, in one calm place.</h2>
           <p className="text-white/80">Approvals, designers, production and billing, all in step.</p>
         </div>
       </aside>
-      <div className="login-form-side flex min-h-[calc(100dvh-17rem)] items-center justify-center p-4 sm:p-8 lg:min-h-0">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-background/70 p-4 sm:p-8 lg:min-h-0">
       <Card className="login-card w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -86,7 +74,7 @@ export function LoginPage() {
               <JobFlowMark className="h-12 w-12" />
             </div>
           </div>
-          <CardTitle className="text-2xl">Job Flow</CardTitle>
+          <CardTitle className="text-2xl">JobFlow</CardTitle>
           <CardDescription>Job order management for print shops</CardDescription>
         </CardHeader>
 
