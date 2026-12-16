@@ -27,6 +27,7 @@ import { ChangePasswordDialog } from "@/components/user-profile/ChangePasswordDi
 import { AdminPasswordReset } from "@/components/admin/AdminPasswordReset";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { useSeasonalOverlayEnabled } from "@/components/motion/SeasonalOverlayLayer";
 
 type ProfileSettingsForm = {
   fullName: string;
@@ -49,6 +50,7 @@ export function SettingsView() {
   const [emailUpdates, setEmailUpdates] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const { dir, setDir } = useDirection();
+  const [seasonalEnabled, setSeasonalEnabled] = useSeasonalOverlayEnabled();
   const [isAdmin, setIsAdmin] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [profileData, setProfileData] = useState<ProfileSettingsForm>(EMPTY_PROFILE_SETTINGS);
@@ -291,6 +293,20 @@ export function SettingsView() {
                 aria-label="Right-to-left layout"
                 checked={dir === "rtl"}
                 onCheckedChange={(on) => setDir(on ? "rtl" : "ltr")}
+              />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label>Seasonal overlays</Label>
+                <p className="text-sm text-muted-foreground">
+                  Show optional ambient seasonal animations over the workspace.
+                </p>
+              </div>
+              <Switch
+                aria-label="Seasonal overlays"
+                checked={seasonalEnabled}
+                onCheckedChange={setSeasonalEnabled}
               />
             </div>
           </CardContent>

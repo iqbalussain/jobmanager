@@ -51,11 +51,11 @@ export function JobQuickDrawer({
                 <StatusBadge status={job.status} />
               </div>
               <SheetTitle className="text-lg leading-snug">
-                {job.jobTitle || "Job Order"}
+                {job.title || "Job Order"}
               </SheetTitle>
               <SheetDescription className="flex items-center gap-1.5 text-xs">
                 <User className="h-3.5 w-3.5" />
-                <span>{job.customerName || "Unknown customer"}</span>
+                <span>{job.customer || "Unknown customer"}</span>
               </SheetDescription>
             </SheetHeader>
 

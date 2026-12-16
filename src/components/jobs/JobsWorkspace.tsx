@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { formatOmaniRial } from "@/utils/currency";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { useJobActions } from "@/hooks/useJobActions";
+import { JobQuickDrawer } from "@/components/jobs/JobQuickDrawer";
 import type { JobStatus } from "@/types/jobOrder";
 
 type View = "board" | "table";
@@ -92,6 +93,7 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
   const [view, setView] = useState<View>(() => { try { return localStorage.getItem(VIEW_KEY) === "table" ? "table" : "board"; } catch { return "board"; } });
   const [f, setF] = useState<Filters>(EMPTY);
   const [sheet, setSheet] = useState(false);
+  const [quickJob, setQuickJob] = useState<Job | null>(null);
   const [limits, setLimits] = useState<Record<string, number>>({});
   const q = useDeferredValue(f.q);
   const { setJobStatus } = useJobActions();
@@ -146,7 +148,7 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
   const tableLimit = limits.table ?? 50;
 
   const card = (j: Job) => (
-    <button key={j.id} type="button" draggable={view === "board"} onDragStart={(e) => { e.dataTransfer.setData("text/plain", j.id); e.dataTransfer.effectAllowed = "move"; setDragId(j.id); }} onDragEnd={() => { setDragId(null); setOverCol(null); }} onClick={() => onOpenJob(j)} className={cn("block cursor-grab active:cursor-grabbing w-full rounded-lg border bg-card p-2.5 text-start shadow-card transition-[box-shadow,border-color] duration-150 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", dragId === j.id && "opacity-50")}>
+    <button key={j.id} type="button" draggable={view === "board"} onDragStart={(e) => { e.dataTransfer.setData("text/plain", j.id); e.dataTransfer.effectAllowed = "move"; setDragId(j.id); }} onDragEnd={() => { setDragId(null); setOverCol(null); }} onClick={() => setQuickJob(j)} className={cn("block cursor-grab active:cursor-grabbing w-full rounded-lg border bg-card p-2.5 text-start shadow-card transition-[box-shadow,border-color] duration-150 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", dragId === j.id && "opacity-50")}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] text-muted-foreground">{j.jobOrderNumber}</span>
         {j.priority === "high" && <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-300">High</span>}
@@ -210,8 +212,8 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
             </thead>
             <tbody>
               {filtered.slice(0, tableLimit).map((j) => (
-                <tr key={j.id} onClick={() => onOpenJob(j)} className="cursor-pointer border-t transition-colors duration-150 hover:bg-muted/50">
-                  <td className="px-3 py-2"><button type="button" onClick={(e) => { e.stopPropagation(); onOpenJob(j); }} className="font-mono text-xs underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">{j.jobOrderNumber}</button></td>
+                <tr key={j.id} onClick={() => setQuickJob(j)} className="cursor-pointer border-t transition-colors duration-150 hover:bg-muted/50">
+                  <td className="px-3 py-2"><button type="button" onClick={(e) => { e.stopPropagation(); setQuickJob(j); }} className="font-mono text-xs underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">{j.jobOrderNumber}</button></td>
                   <td className="max-w-[16rem] truncate px-3 py-2 font-medium">{j.title}</td>
                   <td className="max-w-[12rem] truncate px-3 py-2 text-muted-foreground">{j.customer}</td>
                   <td className="px-3 py-2"><StatusBadge status={j.status} /></td>
@@ -228,6 +230,13 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
           {filtered.length > tableLimit && <div className="border-t p-2 text-center"><Button type="button" variant="ghost" className="h-8 text-xs" onClick={() => setLimits((l) => ({ ...l, table: tableLimit + 50 }))}>Show 50 more ({(filtered.length - tableLimit).toLocaleString()} left)</Button></div>}
         </div>
       )}
+
+      <JobQuickDrawer
+        job={quickJob}
+        open={quickJob !== null}
+        onOpenChange={(open) => { if (!open) setQuickJob(null); }}
+        onViewFullDetails={onOpenJob}
+      />
 
       <Sheet open={sheet} onOpenChange={setSheet}>
         <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl">

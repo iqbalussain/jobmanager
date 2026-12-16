@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,12 +8,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
+import { TransparentVideoOverlay } from "@/components/motion/TransparentVideoOverlay";
+import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
+import jobflowLaunchAsset from "@/assets/videos/jobflow-launch.mp4.asset.json";
 
 export function LoginPage() {
   const { signIn, signUp } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const cardRef = useRef<HTMLDivElement>(null);
+  const motionOk = useMotionOK();
+
+  useGSAP(
+    () => {
+      if (!motionOk.current || !cardRef.current) return;
+      gsap.fromTo(
+        cardRef.current,
+        { opacity: 0, y: 16, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: MOTION_EASE.out }
+      );
+    },
+    { scope: cardRef }
+  );
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,7 +74,12 @@ export function LoginPage() {
 
   return (
     <div className="login-shell grid min-h-[100dvh] lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-[#14122e] to-violet-900 text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#100D16] via-[#1D1A24] to-[#250356] text-white lg:flex lg:flex-col lg:justify-end lg:p-12">
+        <TransparentVideoOverlay
+          src={jobflowLaunchAsset.url}
+          fallbackSrc={jobflowLaunchAsset.url}
+          className="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-screen"
+        />
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
         <div className="relative max-w-md space-y-3">
@@ -67,7 +89,7 @@ export function LoginPage() {
         </div>
       </aside>
       <div className="flex min-h-[100dvh] items-center justify-center bg-background/70 p-4 sm:p-8 lg:min-h-0">
-      <Card className="login-card w-full max-w-md shadow-xl">
+      <Card ref={cardRef} className="login-card w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <div className="flex justify-center mb-4">

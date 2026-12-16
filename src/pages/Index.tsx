@@ -22,6 +22,11 @@ import { useTabShortcuts } from "@/components/shell/useTabShortcuts";
 import { adminModalForView, VIEW_META, pathToView, type AdminModalId, type ViewId } from "@/components/shell/navItems";
 import { useTabs, tabUrl, type AppTab } from "@/hooks/useTabs";
 import Unauthorized from "./Unauthorized";
+import { subscribeToJobOrderChanges } from "@/data/realtime";
+import { NewJobNotificationPopup } from "@/components/motion/NewJobNotificationPopup";
+import { SeasonalOverlayLayer } from "@/components/motion/SeasonalOverlayLayer";
+import { TransparentVideoOverlay } from "@/components/motion/TransparentVideoOverlay";
+import jobflowLaunchAsset from "@/assets/videos/jobflow-launch.mp4.asset.json";
 
 // Lazy loaded components for performance
 const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
@@ -127,6 +132,13 @@ const Index = () => {
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
   const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
+  const [newJobAlert, setNewJobAlert] = useState<{
+    id: string;
+    jobOrderNumber: string;
+    customerName: string;
+    summary?: string;
+  } | null>(null);
+  const notifiedJobIdsRef = useRef<Set<string>>(new Set());
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -219,6 +231,34 @@ const Index = () => {
     openJob(job.id, job.jobOrderNumber);
     go(`${VIEW_META.dashboard.path}?job=${encodeURIComponent(job.id)}`);
   }, [openJob, go]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const storageKey = `jobflow:notified-jobs:${userId}`;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || "[]") as string[];
+      saved.forEach((id) => notifiedJobIdsRef.current.add(id));
+    } catch { /* ignore storage errors */ }
+
+    const unsubscribe = subscribeToJobOrderChanges(userId, (payload) => {
+      if (payload.eventType !== "INSERT" || !payload.new) return;
+      const rec = payload.new;
+      if (!rec.id || notifiedJobIdsRef.current.has(rec.id)) return;
+      notifiedJobIdsRef.current.add(rec.id);
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify([...notifiedJobIdsRef.current].slice(-50)));
+      } catch { /* ignore storage errors */ }
+
+      setNewJobAlert({
+        id: rec.id,
+        jobOrderNumber: rec.job_order_number || rec.id.slice(0, 8),
+        customerName: rec.customer || "Customer",
+        summary: rec.job_title || rec.description || undefined,
+      });
+    });
+
+    return () => unsubscribe();
+  }, [userId]);
 
   const handleViewChange = useCallback((view: string) => {
     const modal = adminModalForView(view);
@@ -381,6 +421,28 @@ const Index = () => {
         open={isCreateJobOpen}
         onOpenChange={setIsCreateJobOpen}
       />
+
+      <SeasonalOverlayLayer>
+        <TransparentVideoOverlay
+          src={jobflowLaunchAsset.url}
+          fallbackSrc={jobflowLaunchAsset.url}
+          className="h-full w-full object-cover opacity-15 mix-blend-screen"
+        />
+      </SeasonalOverlayLayer>
+
+      {newJobAlert && (
+        <NewJobNotificationPopup
+          jobId={newJobAlert.id}
+          jobOrderNumber={newJobAlert.jobOrderNumber}
+          customerName={newJobAlert.customerName}
+          summary={newJobAlert.summary}
+          onOpen={(id) => {
+            handleViewJob({ id, jobOrderNumber: newJobAlert.jobOrderNumber });
+            setNewJobAlert(null);
+          }}
+          onDismiss={() => setNewJobAlert(null)}
+        />
+      )}
     </>
   );
 };
