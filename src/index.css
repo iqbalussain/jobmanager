@@ -66,29 +66,29 @@
 
   .dark {
     color-scheme: dark;
-    --background: 226 34% 7%;           /* deep navy */
-    --foreground: 220 25% 94%;
-    --card: 226 28% 10.5%;              /* layered surfaces */
-    --card-foreground: 220 25% 94%;
-    --popover: 226 28% 12%;
-    --popover-foreground: 220 25% 94%;
+    --background: 260 26% 7%;           /* Stitch #100D16 deep charcoal-purple */
+    --foreground: 255 20% 94%;
+    --card: 260 20% 9%;                 /* Stitch #15121B layered surface */
+    --card-foreground: 255 20% 94%;
+    --popover: 258 16% 12%;             /* Stitch #1D1A24 */
+    --popover-foreground: 255 20% 94%;
 
     --primary: 262 83% 62%;
     --primary-foreground: 0 0% 100%;
     --brand: 262 90% 72%;
 
-    --secondary: 226 22% 16%;
-    --secondary-foreground: 220 25% 94%;
-    --muted: 226 22% 15%;
-    --muted-foreground: 220 12% 67%;
+    --secondary: 264 14% 14%;           /* Stitch #221E28 */
+    --secondary-foreground: 255 20% 94%;
+    --muted: 262 12% 18%;               /* Stitch #2C2833 */
+    --muted-foreground: 258 10% 67%;
     --accent: 262 30% 20%;
-    --accent-foreground: 220 25% 94%;
+    --accent-foreground: 255 20% 94%;
 
     --destructive: 0 68% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 226 20% 19%;
-    --input: 226 20% 22%;
+    --border: 262 14% 20%;
+    --input: 262 14% 22%;
     --ring: 262 90% 72%;
 
     --tone-lavender: 262 32% 20%;  --tone-lavender-fg: 262 90% 85%;

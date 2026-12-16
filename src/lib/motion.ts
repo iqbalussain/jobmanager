@@ -7,6 +7,13 @@ gsap.registerPlugin(useGSAP);
 
 export { gsap, useGSAP };
 
+export const MOTION_EASE = {
+  /** Crisp B2B decelerating curve for panel/card entrances */
+  out: "power3.out",
+  /** Subtle spring for micro-interactions */
+  spring: "back.out(1.2)",
+} as const;
+
 /**
  * Returns a ref that is true while the user allows motion.
  * Detection goes through gsap.matchMedia so every animation can simply check `ok.current`.
