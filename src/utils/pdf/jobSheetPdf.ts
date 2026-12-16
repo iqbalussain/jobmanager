@@ -88,6 +88,13 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
       scrollY: 0,
       backgroundColor: "#ffffff",
       logging: false,
+      onclone: (clonedDoc) => {
+        const sheet = clonedDoc.querySelector(".a4-sheet") as HTMLElement | null;
+        if (sheet) {
+          sheet.style.width = "733px";
+          sheet.style.fontKerning = "none";
+        }
+      },
     });
 
     const imgData = canvas.toDataURL("image/png");
