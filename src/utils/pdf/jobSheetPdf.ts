@@ -2,10 +2,43 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import type { DashboardJob } from "@/types/jobOrder";
 import { buildJobSummaryHtml } from "@/utils/printJobSummary";
+import { supabase } from "@/integrations/supabase/client";
 
 /** Builds a one-page A4 job sheet matching Print Summary and saves it as PDF. */
 export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
-  const html = buildJobSummaryHtml(job as any);
+  let enrichedJob: Record<string, any> = { ...job };
+
+  // Ensure description is populated even if Dexie didn't cache `description` or `description_plain`
+  const hasLocalDesc = Boolean(
+    (enrichedJob.jobOrderDetails && String(enrichedJob.jobOrderDetails).trim()) ||
+    (enrichedJob.job_order_details && String(enrichedJob.job_order_details).trim()) ||
+    (enrichedJob.descriptionPlain && String(enrichedJob.descriptionPlain).trim()) ||
+    (enrichedJob.description_plain && String(enrichedJob.description_plain).trim()) ||
+    (enrichedJob.description && String(enrichedJob.description).trim())
+  );
+
+  if (!hasLocalDesc && job.id) {
+    try {
+      const { data } = await supabase
+        .from("job_orders")
+        .select("job_order_details, description_plain, description")
+        .eq("id", job.id)
+        .maybeSingle();
+      if (data) {
+        enrichedJob = {
+          ...enrichedJob,
+          jobOrderDetails: data.job_order_details || data.description_plain || data.description || "",
+          job_order_details: data.job_order_details,
+          description_plain: data.description_plain,
+          description: data.description,
+        };
+      }
+    } catch {
+      // Fall back to local job fields if offline
+    }
+  }
+
+  const html = buildJobSummaryHtml(enrichedJob as DashboardJob);
 
   const iframe = document.createElement("iframe");
   iframe.style.position = "fixed";
@@ -40,10 +73,19 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
       )
     );
 
+    // Expand iframe height to fit full sheet so html2canvas never clips the signoff or footer
+    const contentHeight = Math.max(1062, target.scrollHeight + 16);
+    iframe.style.height = `${contentHeight}px`;
+
     const canvas = await html2canvas(target, {
       scale: 2,
       useCORS: true,
+      width: 733,
+      height: target.scrollHeight,
       windowWidth: 733,
+      windowHeight: contentHeight,
+      scrollX: 0,
+      scrollY: 0,
       backgroundColor: "#ffffff",
       logging: false,
     });
@@ -53,7 +95,7 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
     const margin = 8;
     const maxW = 194;
     const maxH = 281;
-    // Fit inside the printable area while keeping the aspect ratio, so long descriptions never stretch the layout.
+    // Fit inside the printable area while keeping exact aspect ratio
     const scale = Math.min(maxW / canvas.width, maxH / canvas.height);
     const drawW = canvas.width * scale;
     const drawH = canvas.height * scale;

@@ -11,11 +11,18 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
-/** Returns the first value that is a non-empty string after trimming. */
+/** Strips HTML tags cleanly (if rich text) and returns the first non-empty trimmed string. */
 function firstText(...values: unknown[]): string {
   for (const v of values) {
     if (v === null || v === undefined) continue;
-    const s = String(v).trim();
+    const s = String(v)
+      .replace(/<\s*br\s*\/?>/gi, "\n")
+      .replace(/<\/\s*(p|div|li|tr|h[1-6])\s*>/gi, "\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     if (s) return s;
   }
   return "";
@@ -123,13 +130,18 @@ export function buildJobSummaryHtml(job: Job): string {
       print-color-adjust: exact;
     }
     .a4-sheet {
-      width: 194mm;
-      min-height: 281mm;
+      width: 733px;
+      max-width: 100%;
+      min-height: 1062px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 12px;
       background: #ffffff;
+    }
+    @media print {
+      .a4-sheet { width: 194mm; min-height: 281mm; }
     }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .header {
@@ -201,9 +213,9 @@ export function buildJobSummaryHtml(job: Job): string {
       border-radius: 5px; font-size: 9.5px; font-weight: 700;
       background: #0f172a; color: #ffffff;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: stretch; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: stretch; }
     .card {
       border-radius: 10px;
       padding: 10px 12px;
@@ -236,12 +248,16 @@ export function buildJobSummaryHtml(job: Job): string {
       white-space: nowrap;
     }
     .card-head .pill { max-width: 55%; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; align-items: stretch; }
     .field-box {
       background: #ffffff;
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 6px;
       padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
     }
     .label {
       display: block;
@@ -295,9 +311,9 @@ export function buildJobSummaryHtml(job: Job): string {
         <div class="header-left">
           <img src="${faviconSrc}" alt="Job Flow" class="brand-logo" />
           <div>
-            <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="pill">Job Flow • Production Sheet</span>
-              <span class="printed">Printed: ${escapeHtml(printedNow)}</span>
+              <span class="printed" style="margin-left:0;">Printed: ${escapeHtml(printedNow)}</span>
             </div>
             <h1>Job Order <span>#${jobNum}</span></h1>
             <p class="subtitle">End-to-End Job Summary &amp; Workshop Production Specification</p>

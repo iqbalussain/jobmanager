@@ -94,7 +94,7 @@ export function transformDexieJobOrder(order: DexieJobOrder): DashboardJob {
     id: order.id,
     jobOrderNumber: order.job_order_number,
     title: order.job_title ?? order.job_title_id ?? `Job Order ${order.job_order_number}`,
-    jobOrderDetails: order.job_order_details || '',
+    jobOrderDetails: order.job_order_details || order.description_plain || '',
     customer: order.customer_name || 'Unknown Customer',
     assignee: order.assignee || 'Unassigned',
     priority: order.priority,

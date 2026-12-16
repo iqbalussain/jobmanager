@@ -4,14 +4,16 @@ const SEASONAL_STORAGE_KEY = "jobflow-seasonal-overlay";
 
 export function useSeasonalOverlayEnabled(): [boolean, (enabled: boolean) => void] {
   const [enabled, setEnabledState] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(SEASONAL_STORAGE_KEY) === "true";
+    if (typeof window === "undefined") return true;
+    const stored = window.localStorage.getItem(SEASONAL_STORAGE_KEY);
+    // Always-on by default unless the user explicitly disables it in Settings.
+    return stored === null ? true : stored === "true";
   });
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === SEASONAL_STORAGE_KEY) {
-        setEnabledState(e.newValue === "true");
+        setEnabledState(e.newValue === null ? true : e.newValue === "true");
       }
     };
     window.addEventListener("storage", onStorage);

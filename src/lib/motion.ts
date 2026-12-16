@@ -1,11 +1,13 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 
 // Register plugins once for the whole app.
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin);
 
-export { gsap, useGSAP };
+export { gsap, ScrollTrigger, MotionPathPlugin, useGSAP };
 
 export const MOTION_EASE = {
   /** Crisp B2B decelerating curve for panel/card entrances */
@@ -41,6 +43,43 @@ export function useCountUp(ref: RefObject<HTMLElement>, value: number, format: (
     const state = { v: 0 };
     gsap.to(state, { v: value, duration: 0.9, ease: "power2.out", onUpdate: () => { el.textContent = format(state.v); } });
   }, { dependencies: [value] });
+}
+
+/** Tracks whether the browser tab is currently visible so animations pause offscreen. */
+export function useDocumentVisible(): boolean {
+  const [visible, setVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden
+  );
+
+  useEffect(() => {
+    const onVisibility = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  return visible;
+}
+
+/** Heuristic for low-power/mobile devices so heavy particle counts scale down cleanly. */
+export function useLowPowerDevice(): boolean {
+  const [lowPower, setLowPower] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const narrow = window.innerWidth < 768;
+    const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency ?? 4 : 4;
+    return narrow || cores <= 4;
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const narrow = window.innerWidth < 768;
+      const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency ?? 4 : 4;
+      setLowPower(narrow || cores <= 4);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return lowPower;
 }
 
 /** Staggered fade + rise for the direct children of a container. Re-runs when `key` changes (tab switch). */
