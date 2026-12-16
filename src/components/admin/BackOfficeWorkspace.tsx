@@ -65,13 +65,13 @@ export function BackOfficeWorkspace({
   const sections = SECTIONS.filter((section) => !section.roles || section.roles.includes(userRole));
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden xl:flex-row">
-      <aside className="shrink-0 border-b bg-muted/20 p-3 xl:w-64 xl:border-b-0 xl:border-e xl:p-4">
-        <div className="mb-3 hidden xl:block">
+    <div className="flex min-h-0 flex-1 overflow-hidden lg:flex">
+      <aside className="shrink-0 border-b bg-muted/20 p-3 lg:w-64 lg:border-b-0 lg:border-e lg:p-4">
+        <div className="mb-3 hidden lg:block">
           <h1 className="text-sm font-semibold">Back office</h1>
           <p className="mt-1 text-xs text-muted-foreground">Administration and business tools</p>
         </div>
-        <nav aria-label="Back-office sections" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 xl:flex xl:flex-col">
+        <nav aria-label="Back-office sections" className="grid grid-cols-2 gap-1.5 lg:flex lg:flex-col">
           {sections.map(({ id, label, description, icon: Icon }) => (
             <Button
               key={id}

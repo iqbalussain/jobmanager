@@ -6,4 +6,3 @@
 - Job data is read from the local Dexie cache; Supabase is hit once for the first full sync, then only by delta sync and realtime, so opening the portal never refetches every job.
 - The floating dock auto-hides on fine-pointer devices and reappears when the pointer nears the bottom edge; touch devices keep it visible.
 - Dashboard promotional videos use CDN asset pointers with muted looping inline previews and an enlarged dialog; previews stay mounted to keep playback uninterrupted and advertising independent of job queries and sync.
-- Login and seasonal confirmation videos use CDN pointers; shared pointer-free snowfall is presentation-only and respects reduced motion, preserving job creation and upload callbacks.

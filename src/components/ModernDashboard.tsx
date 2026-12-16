@@ -462,11 +462,8 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
   };
 
   return (
-    <div className="workspace-page reference-dashboard relative isolate flex flex-col gap-3 text-sm">
+    <div className="workspace-page reference-dashboard flex flex-col gap-3 text-sm">
       <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
-      <div className="seasonal-greeting-wrap shrink-0" aria-label="Seasonal greeting">
-        <p className="seasonal-greeting">Merry Christmas! Wishing you a season of growth and prosperity.</p>
-      </div>
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
           <Button variant="outline"

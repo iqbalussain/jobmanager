@@ -1,17 +1,19 @@
 import { useRef } from "react";
-import { useGSAP } from "@/lib/motion";
+import { gsap, useGSAP, useMotionOK } from "@/lib/motion";
 
 interface Props { value: number; size?: number; stroke?: number; label: string }
 
 /** Hand-built SVG progress ring (0 to 1). Lighter than a chart library. */
 export function Ring({ value, size = 44, stroke = 5, label }: Props) {
   const arc = useRef<SVGCircleElement>(null);
+  const ok = useMotionOK();
   const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   useGSAP(() => {
     if (!arc.current) return;
-    arc.current.style.strokeDashoffset = String(c * (1 - v));
+    if (!ok.current) { arc.current.style.strokeDashoffset = String(c * (1 - v)); return; }
+    gsap.fromTo(arc.current, { strokeDashoffset: c }, { strokeDashoffset: c * (1 - v), duration: 1, ease: "power3.out" });
   }, { dependencies: [v] });
 
   return (

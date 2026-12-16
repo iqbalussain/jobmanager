@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { gsap } from "@/lib/motion";
+import { gsap, useMotionOK } from "@/lib/motion";
 import type { AppTab } from "@/hooks/useTabs";
 import { NAV_ITEMS } from "./navItems";
 
@@ -100,6 +100,7 @@ export function TabStrip({ tabs, activeId, onActivate, onClose, onCloseOthers, o
   const listRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
+  const motionOK = useMotionOK();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const activeTab = tabs.find((x) => x.id === activeId);
 
@@ -116,9 +117,10 @@ export function TabStrip({ tabs, activeId, onActivate, onClose, onCloseOthers, o
     const bar = barRef.current;
     if (!el || !bar) return;
     const vars = { x: el.offsetLeft, width: el.offsetWidth };
-    gsap.set(bar, vars);
+    if (motionOK.current) gsap.to(bar, { ...vars, duration: 0.38, ease: "back.out(1.5)", overwrite: true });
+    else gsap.set(bar, vars);
     el.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [activeId, tabs]);
+  }, [activeId, tabs, motionOK]);
 
   useEffect(() => {
     const list = listRef.current;
