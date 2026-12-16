@@ -32,6 +32,8 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
     const target = doc.querySelector(".a4-sheet") as HTMLElement | null;
     if (!target) return;
 
+    await (doc as Document & { fonts?: FontFaceSet }).fonts?.ready;
+
     await Promise.all(
       Array.from(doc.images).map((img) =>
         img.complete ? Promise.resolve() : new Promise<void>((res) => { img.onload = () => res(); img.onerror = () => res(); })
@@ -49,10 +51,15 @@ export async function downloadJobSheetPdf(job: DashboardJob): Promise<void> {
     const imgData = canvas.toDataURL("image/png");
     const pdf = new jsPDF("p", "mm", "a4");
     const margin = 8;
-    const usableW = 194;
-    const usableH = Math.min(281, (canvas.height * usableW) / canvas.width);
+    const maxW = 194;
+    const maxH = 281;
+    // Fit inside the printable area while keeping the aspect ratio, so long descriptions never stretch the layout.
+    const scale = Math.min(maxW / canvas.width, maxH / canvas.height);
+    const drawW = canvas.width * scale;
+    const drawH = canvas.height * scale;
+    const offsetX = margin + (maxW - drawW) / 2;
 
-    pdf.addImage(imgData, "PNG", margin, margin, usableW, usableH);
+    pdf.addImage(imgData, "PNG", offsetX, margin, drawW, drawH);
     pdf.save(`Job-Order-${job.jobOrderNumber}.pdf`);
   } finally {
     if (iframe.parentNode) {

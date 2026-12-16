@@ -11,9 +11,30 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+/** Returns the first value that is a non-empty string after trimming. */
+function firstText(...values: unknown[]): string {
+  for (const v of values) {
+    if (v === null || v === undefined) continue;
+    const s = String(v).trim();
+    if (s) return s;
+  }
+  return "";
+}
+
+function humanize(value: unknown): string {
+  return String(value ?? "").replace(/_/g, " ").toUpperCase();
+}
+
 function formatDate(value: unknown): { date: string; time: string } {
   if (!value) return { date: "—", time: "" };
-  const d = new Date(String(value));
+  const raw = String(value);
+  // Date-only values (YYYY-MM-DD) are parsed as local dates with no time, avoiding a fake timezone-shifted time.
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (dateOnly) {
+    const d = new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+    return { date: d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }), time: "" };
+  }
+  const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return { date: escapeHtml(value), time: "" };
   return {
     date: d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
@@ -49,8 +70,8 @@ export function buildJobSummaryHtml(job: Job): string {
 
   const created = formatDate(j.createdAt);
   const due = formatDate(j.dueDate);
-  const approved = formatDate(j.approvedAt);
-  const delivered = formatDate(j.deliveredAt ?? j.completedAt);
+  const approved = formatDate(j.approvedAt || j.approved_at);
+  const delivered = formatDate(j.deliveredAt || j.delivered_at || j.completedAt);
 
   const totalAmount = j.totalValue ?? j.totalAmount ?? j.total ?? j.price ?? j.amount;
   const paidAmount = j.paidAmount ?? j.advance ?? j.paid;
@@ -59,9 +80,18 @@ export function buildJobSummaryHtml(job: Job): string {
       ? Number(totalAmount) - Number(paidAmount)
       : j.balance;
 
-  const description = escapeHtml(j.descriptionPlain ?? j.description ?? "No description provided.");
-  const notes = j.notes ? escapeHtml(j.notes) : "";
-  const approvalStatus = escapeHtml((j.approvalStatus ?? j.approval_status ?? "pending").toString().toUpperCase());
+  const description = escapeHtml(
+    firstText(
+      j.jobOrderDetails,
+      j.job_order_details,
+      j.descriptionPlain,
+      j.description_plain,
+      j.description,
+    ) || "No description provided.",
+  );
+  const notesText = firstText(j.notes, j.approval_notes);
+  const notes = notesText ? escapeHtml(notesText) : "";
+  const approvalStatus = escapeHtml(humanize(j.approvalStatus || j.approval_status || "pending"));
 
   const printedNow = new Date().toLocaleString("en-US", {
     month: "short",
@@ -122,9 +152,22 @@ export function buildJobSummaryHtml(job: Job): string {
       border: 1px solid #e2e8f0;
       flex-shrink: 0;
     }
+    /* Pills use a fixed height with flex centering so html2canvas centers text instead of clipping it. */
+    .pill, .badge-amber, .badge-dark, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      line-height: 1;
+      padding: 0 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
     .pill {
-      display: inline-block;
-      padding: 2px 7px;
       border-radius: 5px;
       font-size: 9.5px;
       font-weight: 700;
@@ -140,7 +183,9 @@ export function buildJobSummaryHtml(job: Job): string {
     .subtitle { margin: 0; font-size: 10.5px; color: #64748b; font-weight: 500; }
     .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     .status-pill {
-      padding: 4px 10px;
+      height: 22px;
+      line-height: 1;
+      padding: 0 12px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
@@ -149,11 +194,11 @@ export function buildJobSummaryHtml(job: Job): string {
     }
     .meta-badges { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .badge-amber {
-      padding: 2px 7px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      border-radius: 5px; font-size: 9.5px; font-weight: 700;
       background: #fef3c7; color: #78350f; border: 1px solid #fcd34d;
     }
     .badge-dark {
-      padding: 2px 7px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      border-radius: 5px; font-size: 9.5px; font-weight: 700;
       background: #0f172a; color: #ffffff;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -174,6 +219,8 @@ export function buildJobSummaryHtml(job: Job): string {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      min-height: 26px;
       padding-bottom: 6px;
       margin-bottom: 8px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
@@ -185,7 +232,10 @@ export function buildJobSummaryHtml(job: Job): string {
       letter-spacing: 0.05em;
       color: #0f172a;
       margin: 0;
+      line-height: 18px;
+      white-space: nowrap;
     }
+    .card-head .pill { max-width: 55%; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
     .field-box {
       background: #ffffff;
@@ -212,6 +262,9 @@ export function buildJobSummaryHtml(job: Job): string {
       font-size: 10.5px;
       color: #334155;
       white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      min-height: 40px;
     }
     .signoff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
     .signoff-box {
@@ -284,9 +337,9 @@ export function buildJobSummaryHtml(job: Job): string {
             <div class="field-box"><span class="label">Designer</span><span class="val">${designer}</span></div>
             <div class="field-box"><span class="label">Production / Assignee</span><span class="val">${assignee}</span></div>
             <div class="field-box"><span class="label">Category / Service</span><span class="val">${category}</span></div>
-            <div class="field-box" style="grid-column:span 2;display:flex;justify-content:space-between;align-items:center;">
-              <span class="val">Job Title: ${jobTitle}</span>
-              <span class="pill" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">Approval: ${approvalStatus}</span>
+            <div class="field-box" style="grid-column:span 2;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;"><span class="label">Job Title</span><span class="val">${jobTitle}</span></div>
+              <span class="pill" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">${approvalStatus}</span>
             </div>
           </div>
         </section>
