@@ -5,8 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { shareJobOrderViaWhatsApp } from "@/utils/whatsappShare";
-import { updateJobOrder } from "@/services/jobOrdersApi";
-import { cacheJobOrder } from "@/services/syncService";
+import { updateJobOrder } from "@/data/jobs";
+import { cacheJobOrder } from "@/data/sync";
 import type { JobOrderUpdate } from "@/types/jobOrder";
 
 interface UseJobDetailsProps {

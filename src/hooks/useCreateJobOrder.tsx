@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/contexts/NotificationContext';
-import { cacheJobOrder } from '@/services/syncService';
+import { cacheJobOrder } from '@/data/sync';
 import type { CreateJobOrderData, JobOrderRecord } from '@/types/jobOrder';
 import { generateNextJobOrderNumber, insertJobOrder } from '@/data/jobs';
 import { getCustomerName } from '@/data/customers';

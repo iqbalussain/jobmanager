@@ -3,18 +3,18 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useDexieJobs } from "@/hooks/useDexieJobs";
 import { useAuth } from "@/hooks/useAuth";
 import { getProfileRole } from "@/data/profiles";
-import { CreateJobOrderDialog } from "@/components/CreateJobOrderDialog";
+import { CreateJobOrderDialog } from "@/features/jobs/CreateJobOrderDialog";
 import { useJobActions } from "@/hooks/useJobActions";
 import type { DashboardJob as Job, JobStatus } from "@/types/jobOrder";
 import { transformDexieJobOrder } from "@/utils/jobOrderTransforms";
 import { CommandPalette } from "@/components/command/CommandPalette";
-import { QuickInvoiceWidget } from "@/components/command/QuickInvoiceWidget";
+import { QuickInvoiceWidget } from "@/features/invoicing/QuickInvoiceWidget";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobDetailsPanel } from "@/components/shell/JobDetailsPanel";
-import { BackOfficeWorkspace } from "@/components/admin/BackOfficeWorkspace";
+import { BackOfficeWorkspace } from "@/features/admin/BackOfficeWorkspace";
 import { EnterStagger } from "@/components/shell/EnterStagger";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
 import { BrandLoader } from "@/components/shell/BrandLoader";
@@ -28,16 +28,16 @@ import { SeasonalOverlayLayer } from "@/components/motion/SeasonalOverlayLayer";
 import { WinterSnowCanvas } from "@/components/motion/WinterSnowCanvas";
 
 // Lazy loaded components for performance
-const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
-const SettingsView = lazy(() => import("@/components/SettingsView").then(m => ({ default: m.SettingsView })));
-const AdminJobManagement = lazy(() => import("@/components/AdminJobManagement").then(m => ({ default: m.AdminJobManagement })));
-const AdminManagement = lazy(() => import("@/components/AdminManagement").then(m => ({ default: m.AdminManagement })));
-const JobsWorkspace = lazy(() => import("@/components/jobs/JobsWorkspace").then(m => ({ default: m.JobsWorkspace })));
-const InvoiceWorkspace = lazy(() => import("@/components/InvoiceWorkspace").then(m => ({ default: m.InvoiceWorkspace })));
-const UserProfilePage = lazy(() => import("@/components/UserProfile").then(m => ({ default: m.UserProfile })));
-const ReportsPage = lazy(() => import("@/components/ReportsPage").then(m => ({ default: m.ReportsPage })));
-const ApprovedJobsList = lazy(() => import("@/components/job-management/ApprovedJobsList").then(m => ({ default: m.ApprovedJobsList })));
-const UserAccessManagement = lazy(() => import("@/components/UserAccessManagement").then(m => ({ default: m.default })));
+const ModernDashboard = lazy(() => import("@/features/dashboard/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
+const SettingsView = lazy(() => import("@/features/settings/SettingsView").then(m => ({ default: m.SettingsView })));
+const AdminJobManagement = lazy(() => import("@/features/admin/AdminJobManagement").then(m => ({ default: m.AdminJobManagement })));
+const AdminManagement = lazy(() => import("@/features/admin/AdminManagement").then(m => ({ default: m.AdminManagement })));
+const JobsWorkspace = lazy(() => import("@/features/jobs/JobsWorkspace").then(m => ({ default: m.JobsWorkspace })));
+const InvoiceWorkspace = lazy(() => import("@/features/invoicing/InvoiceWorkspace").then(m => ({ default: m.InvoiceWorkspace })));
+const UserProfilePage = lazy(() => import("@/features/settings/UserProfile").then(m => ({ default: m.UserProfile })));
+const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then(m => ({ default: m.ReportsPage })));
+const ApprovedJobsList = lazy(() => import("@/features/jobs/approved/ApprovedJobsList").then(m => ({ default: m.ApprovedJobsList })));
+const UserAccessManagement = lazy(() => import("@/features/admin/UserAccessManagement").then(m => ({ default: m.default })));
 
 export type { DashboardJob as Job, JobStatus } from "@/types/jobOrder";
 

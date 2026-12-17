@@ -8,7 +8,7 @@ import {
   snoozeNotification,
   addRealtimeNotificationToCache,
 } from "@/data/notifications";
-import { isSyncAvailable } from "@/services/syncService";
+import { isSyncAvailable } from "@/data/sync";
 import { subscribeToNotifications } from "@/data/realtime";
 
 function playNotificationSound() {

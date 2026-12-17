@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import { patchJobOrderCache } from '@/services/syncService';
+import { patchJobOrderCache } from '@/data/sync';
 import { db } from '@/lib/dexieDb';
 import type { JobStatus } from '@/types/jobOrder';
 import { updateJobStatusThroughRpc } from '@/data/jobs';

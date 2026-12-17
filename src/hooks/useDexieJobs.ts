@@ -7,7 +7,7 @@ import {
   startRealtimeSync,
   stopRealtimeSync,
   isSyncAvailable
-} from '@/services/syncService';
+} from '@/data/sync';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '@/hooks/useAuth';
 
