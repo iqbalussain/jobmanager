@@ -1,4 +1,4 @@
-import { Plus, Receipt, Search, Zap } from "lucide-react";
+import { Plus, Receipt, Search, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
@@ -22,10 +22,11 @@ interface Props {
   onCreateJob: () => void;
   onQuickInvoice: () => void;
   onOpenAdminModal: (modal: AdminModalId) => void;
+  onOpenRecap: () => void;
 }
 
 /** One compact row: brand, workspace tabs, search, quick actions, notifications, profile. */
-export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder, onOpenPalette, onCreateJob, onQuickInvoice, onOpenAdminModal }: Props) {
+export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder, onOpenPalette, onCreateJob, onQuickInvoice, onOpenAdminModal, onOpenRecap }: Props) {
   const profile = useProfileHeader();
   return (
     <header className="glass relative z-30 flex h-11 shrink-0 items-center gap-1 rounded-none border-x-0 border-t-0 px-2 md:gap-2 md:px-3">
@@ -40,6 +41,16 @@ export function TopBar({ tabs, activeId, onActivateTab, onCloseTab, onCloseOther
           <kbd className="ms-auto hidden rounded border bg-background px-1 text-[10px] font-medium lg:inline">Ctrl K</kbd>
         </Button>
         <SyncStatusIndicator showLabel={false} className="px-2 py-1" />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onOpenRecap}
+          aria-label="Open 2026 Recap"
+          className="h-8 gap-1.5 rounded-full border-primary/30 bg-gradient-to-r from-violet-500/15 via-fuchsia-500/10 to-amber-500/15 px-2.5 text-xs font-semibold text-foreground hover:border-primary/50 hover:from-violet-500/25 hover:to-amber-500/25"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300" aria-hidden />
+          <span className="hidden sm:inline">2026 Recap</span>
+        </Button>
         <Button type="button" onClick={onCreateJob} className="hidden h-8 gap-1 rounded-md px-3 text-[13px] sm:inline-flex"><Plus className="h-4 w-4" />New job</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -18,6 +18,7 @@ interface Props {
   onOpenAdminModal: (modal: AdminModalId) => void;
   onOpenPalette: () => void;
   onQuickInvoice: () => void;
+  onOpenRecap: () => void;
   onActivateTab: (tab: AppTab) => void;
   onCloseTab: (id: string) => void;
   onCloseOthers: (id: string) => void;
@@ -26,14 +27,14 @@ interface Props {
 }
 
 /** One compact top bar (tabs, search, actions), content, and a small primary-navigation dock. */
-export function AppShell({ children, currentView, userRole, tabs, activeId, onNavigate, onOpenAdminModal, onOpenPalette, onQuickInvoice, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder }: Props) {
+export function AppShell({ children, currentView, userRole, tabs, activeId, onNavigate, onOpenAdminModal, onOpenPalette, onQuickInvoice, onOpenRecap, onActivateTab, onCloseTab, onCloseOthers, onTogglePin, onReorder }: Props) {
   const openViews = new Set(tabs.filter((t) => t.kind === "view" && t.view).map((t) => t.view as string));
   return (
     <div className="app-wallpaper flex h-screen w-screen flex-col overflow-hidden">
       <TopBar
         tabs={tabs} activeId={activeId}
         onActivateTab={onActivateTab} onCloseTab={onCloseTab} onCloseOthers={onCloseOthers} onTogglePin={onTogglePin} onReorder={onReorder}
-        onOpenPalette={onOpenPalette} onCreateJob={() => onNavigate("create")} onQuickInvoice={onQuickInvoice} onOpenAdminModal={onOpenAdminModal}
+        onOpenPalette={onOpenPalette} onCreateJob={() => onNavigate("create")} onQuickInvoice={onQuickInvoice} onOpenAdminModal={onOpenAdminModal} onOpenRecap={onOpenRecap}
       />
       <main id="main" tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{children}</main>
       <AppFooter />

@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Job } from "@/pages/Index";
-import { JobDetails } from "@/features/jobs/JobDetails";
 import { JobStatusModal } from "@/features/jobs/JobStatusModal";
 import { JobStatusOverview } from "@/features/dashboard/JobStatusOverview";
 import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SelectedJobPanel } from "@/features/dashboard/SelectedJobPanel";
 import { KpiStrip } from "@/features/dashboard/KpiStrip";
 import { RevenueTrend } from "@/features/dashboard/insights/RevenueTrend";
 import { JobSummaryGauge } from "@/features/dashboard/insights/JobSummaryGauge";
@@ -13,8 +11,6 @@ import { ProductionPipeline, type PipelineRow } from "@/features/dashboard/insig
 import { RecentJobs } from "@/features/dashboard/insights/JobLists";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { LaunchPromotions } from "@/features/dashboard/LaunchPromotions";
 import { DashboardMotionStage } from "@/components/motion/DashboardMotionStage";
 import { AmbientDepthCanvas } from "@/components/motion/AmbientDepthCanvas";
@@ -411,8 +407,6 @@ function AppDownloadsMenu() {
 export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, isActive = true }: ModernDashboardProps) {
   const [queue, setQueue] = useState<WorkQueue>("unapproved");
   const { user } = useAuth();
-  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [isJobDetailsOpen, setIsJobDetailsOpen] = useState(false);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<{
     status: "pending" | "in-progress" | "designing" | "completed" | "invoiced" | "total" | "active" | "cancelled";
@@ -422,10 +416,6 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
   const [sleighReplay, setSleighReplay] = useState(0);
 
   const dashboard = useMemo(() => deriveDashboardSummary(jobs, Date.now()), [jobs]);
-  const [previewJob, setPreviewJob] = useState<Job | null>(null);
-  const isMobile = useIsMobile();
-  const previewed = (previewJob && jobs.find((j) => j.id === previewJob.id)) || previewJob
-    || dashboard.urgentJobs[0] || dashboard.unapprovedJobs[0] || dashboard.recentJobs[0] || null;
   const {
     data: pendingApprovalRecords,
     isError: approvalCountError,
@@ -441,18 +431,12 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
 
   useEffect(() => {
     if (!isActive) {
-      setIsJobDetailsOpen(false);
       setStatusModalOpen(false);
     }
   }, [isActive]);
 
   const handleViewDetails = (job: Job) => {
-    if (onOpenJob) {
-      onOpenJob(job);
-      return;
-    }
-    setSelectedJob(job);
-    setIsJobDetailsOpen(true);
+    onOpenJob?.(job);
   };
 
   const handleStatusClick = (
@@ -562,7 +546,7 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
             </div>
             <PriorityWorkCenter
               active={isActive} queue={queue} onQueueChange={setQueue}
-              summary={dashboard} onOpenJob={setPreviewJob}
+              summary={dashboard} onOpenJob={handleViewDetails}
               onViewAll={() => onViewChange?.("jobs")}
             />
           </div>
@@ -574,22 +558,12 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
           <JobStatusOverview stats={dashboard.stats} onStatusClick={handleStatusClick} />
         </div>
         <div className="flex min-w-0 flex-col gap-3 xl:col-span-3">
-          <div className="hidden md:block"><SelectedJobPanel job={previewed} onOpen={handleViewDetails} /></div>
-          <Drawer open={isMobile && !!previewJob} onOpenChange={(o) => !o && setPreviewJob(null)}>
-            <DrawerContent className="max-h-[85dvh]"><DrawerTitle className="sr-only">Selected job</DrawerTitle><div className="overflow-y-auto p-3 scrollbar-hidden"><SelectedJobPanel job={previewed} onOpen={(j) => { setPreviewJob(null); handleViewDetails(j); }} /></div></DrawerContent>
-          </Drawer>
-          <div className="mt-auto"><LaunchPromotions /></div>
+          <LaunchPromotions />
         </div>
       </div>
       <RecentJobs
         jobs={jobs} recentJobs={dashboard.recentJobs}
         onOpenJob={handleViewDetails} onViewAll={() => onViewChange?.("jobs")}
-      />
-
-      <JobDetails
-        isOpen={isActive && isJobDetailsOpen}
-        onClose={() => setIsJobDetailsOpen(false)}
-        job={selectedJob}
       />
 
       <JobStatusModal
@@ -598,6 +572,7 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
         jobs={jobs}
         status={selectedStatus?.status || "total"}
         title={selectedStatus?.title || "All"}
+        onOpenJob={handleViewDetails}
       />
     </div>
   );

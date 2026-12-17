@@ -211,7 +211,7 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
             <tbody>
               {filtered.slice(0, tableLimit).map((j) => (
                 <tr key={j.id} onClick={() => onOpenJob(j)} className="cursor-pointer border-t transition-colors duration-150 hover:bg-muted/50">
-                  <td className="px-3 py-2"><button type="button" onClick={(e) => { e.stopPropagation(); setQuickJob(j); }} className="font-mono text-xs underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">{j.jobOrderNumber}</button></td>
+                  <td className="px-3 py-2"><button type="button" onClick={(e) => { e.stopPropagation(); onOpenJob(j); }} className="font-mono text-xs underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">{j.jobOrderNumber}</button></td>
                   <td className="max-w-[16rem] truncate px-3 py-2 font-medium">{j.title}</td>
                   <td className="max-w-[12rem] truncate px-3 py-2 text-muted-foreground">{j.customer}</td>
                   <td className="px-3 py-2"><StatusBadge status={j.status} /></td>

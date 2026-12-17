@@ -1,5 +1,4 @@
 
-import { useState } from "react";
 import { Job, JobStatus } from "@/pages/Index";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,9 +11,10 @@ interface JobStatusModalProps {
   jobs: Job[];
   status: JobStatus | 'total' | 'active';
   title: string;
+  onOpenJob?: (job: Job) => void;
 }
 
-export function JobStatusModal({ isOpen, onClose, jobs, status, title }: JobStatusModalProps) {
+export function JobStatusModal({ isOpen, onClose, jobs, status, title, onOpenJob }: JobStatusModalProps) {
   const getFilteredJobs = () => {
     switch (status) {
       case 'total':
@@ -54,8 +54,28 @@ export function JobStatusModal({ isOpen, onClose, jobs, status, title }: JobStat
               </TableHeader>
               <TableBody>
                 {filteredJobs.map((job) => (
-                  <TableRow key={job.id}>
-                    <TableCell className="font-mono">{job.jobOrderNumber}</TableCell>
+                  <TableRow
+                    key={job.id}
+                    onClick={onOpenJob ? () => { onClose(); onOpenJob(job); } : undefined}
+                    className={onOpenJob ? "cursor-pointer hover:bg-muted/50" : undefined}
+                  >
+                    <TableCell className="font-mono">
+                      {onOpenJob ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onClose();
+                            onOpenJob(job);
+                          }}
+                          className="underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          {job.jobOrderNumber}
+                        </button>
+                      ) : (
+                        job.jobOrderNumber
+                      )}
+                    </TableCell>
                     <TableCell className="font-medium">{job.title}</TableCell>
                     <TableCell>{job.customer}</TableCell>
                     <TableCell>{job.assignee || 'Unassigned'}</TableCell>

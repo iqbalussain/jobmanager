@@ -39,6 +39,7 @@ const UserProfilePage = lazy(() => import("@/features/settings/UserProfile").the
 const ReportsPage = lazy(() => import("@/features/reports/ReportsPage").then(m => ({ default: m.ReportsPage })));
 const ApprovedJobsList = lazy(() => import("@/features/jobs/approved/ApprovedJobsList").then(m => ({ default: m.ApprovedJobsList })));
 const UserAccessManagement = lazy(() => import("@/features/admin/UserAccessManagement").then(m => ({ default: m.default })));
+const RecapStoryModal = lazy(() => import("@/features/recap/RecapStoryModal").then(m => ({ default: m.RecapStoryModal })));
 
 export type { DashboardJob as Job, JobStatus } from "@/types/jobOrder";
 
@@ -130,6 +131,7 @@ const Index = () => {
   const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [modalJobId, setModalJobId] = useState<string | null>(null);
+  const [recapOpen, setRecapOpen] = useState(false);
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
   const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
@@ -186,7 +188,11 @@ const Index = () => {
   // The URL is the source of truth: make sure a tab exists for whatever the URL shows.
   useLayoutEffect(() => {
     if (jobParam) openJob(jobParam);
-    else {
+    else if (location.pathname === "/recap") {
+      setRecapOpen(true);
+      const tab = tabs.find((item) => item.id === activeId) ?? tabs[0];
+      if (tab) navigate(tabUrl(tab), { replace: true });
+    } else {
       const modal = adminModalForView(currentView);
       if (modal) {
         if (userRoleLoading) return;
@@ -202,7 +208,7 @@ const Index = () => {
         openView(currentView);
       }
     }
-  }, [jobParam, currentView, openJob, openView, userRoleLoading, userRole, tabs, activeId, navigate]);
+  }, [jobParam, location.pathname, currentView, openJob, openView, userRoleLoading, userRole, tabs, activeId, navigate]);
 
   useLayoutEffect(() => {
     setMountedTabIds((current) => new Set(current).add(`${userId ?? "anon"}:${activeId}`));
@@ -334,6 +340,7 @@ const Index = () => {
         onOpenAdminModal={setActiveAdminModal}
         onOpenPalette={() => setPaletteOpen(true)}
         onQuickInvoice={() => openQuickInvoice()}
+        onOpenRecap={() => setRecapOpen(true)}
         onActivateTab={activateTab}
         onCloseTab={closeTab}
         onCloseOthers={closeOtherTabs}
@@ -418,9 +425,26 @@ const Index = () => {
         onNavigate={handleViewChange}
         onOpenJob={handleViewJob}
         onQuickInvoice={(job) => openQuickInvoice(job?.id)}
+        onOpenRecap={() => setRecapOpen(true)}
         onActivateTab={activateTab}
         onCloseActiveTab={() => closeTab(activeId)}
       />
+      {recapOpen && (
+        <Suspense fallback={null}>
+          <RecapStoryModal
+            open={recapOpen}
+            onClose={() => setRecapOpen(false)}
+            dexieJobs={dexieJobs || []}
+            currentUserId={userId ?? ""}
+            currentUserRole={userRole}
+            currentUserName={user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Team Member"}
+            onOpenJob={(job) => {
+              setRecapOpen(false);
+              handleViewJob(job);
+            }}
+          />
+        </Suspense>
+      )}
       <Sheet open={invoiceSheetOpen} onOpenChange={setInvoiceSheetOpen}>
         <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-4xl overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle>Update invoice no. & value</SheetTitle></SheetHeader>

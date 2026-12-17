@@ -3,7 +3,7 @@ import { useTheme } from "next-themes";
 import type { Job } from "@/pages/Index";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { statusLabel } from "@/lib/status";
-import { FileText, Moon, Plus, Receipt, X } from "lucide-react";
+import { FileText, Moon, Plus, Receipt, Sparkles, X } from "lucide-react";
 import type { AppTab } from "@/hooks/useTabs";
 import { visibleNav } from "@/components/shell/navItems";
 
@@ -17,11 +17,12 @@ interface Props {
   onNavigate: (view: string) => void;
   onOpenJob: (job: Job) => void;
   onQuickInvoice: (job?: Job) => void;
+  onOpenRecap: () => void;
   onActivateTab: (tab: AppTab) => void;
   onCloseActiveTab: () => void;
 }
 
-export function CommandPalette({ open, onOpenChange, jobs, tabs, activeId, userRole, onNavigate, onOpenJob, onQuickInvoice, onActivateTab, onCloseActiveTab }: Props) {
+export function CommandPalette({ open, onOpenChange, jobs, tabs, activeId, userRole, onNavigate, onOpenJob, onQuickInvoice, onOpenRecap, onActivateTab, onCloseActiveTab }: Props) {
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export function CommandPalette({ open, onOpenChange, jobs, tabs, activeId, userR
         <CommandEmpty>Nothing found. Try a job number or customer name.</CommandEmpty>
         <CommandGroup heading="Actions">
           <CommandItem onSelect={() => run(() => onNavigate("create"))}><Plus className="me-2 h-4 w-4" />New job order</CommandItem>
+          <CommandItem value="2026 recap year in review story" onSelect={() => run(onOpenRecap)}><Sparkles className="me-2 h-4 w-4 text-amber-500" />Open 2026 Recap</CommandItem>
           <CommandItem onSelect={() => run(() => onQuickInvoice())}><Receipt className="me-2 h-4 w-4" />Update invoice no. & value</CommandItem>
           <CommandItem value="toggle dark light theme mode" onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}><Moon className="me-2 h-4 w-4" />{resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}</CommandItem>
           {tabs.length > 0 && <CommandItem value="close current tab" onSelect={() => run(onCloseActiveTab)}><X className="me-2 h-4 w-4" />Close current tab</CommandItem>}

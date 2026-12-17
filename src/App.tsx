@@ -146,6 +146,11 @@ function App() {
                       <Index />
                     </ProtectedRoute>
                   } />
+                  <Route path="/recap" element={
+                    <ProtectedRoute>
+                      <Index />
+                    </ProtectedRoute>
+                  } />
                   <Route path="/unauthorized" element={<Unauthorized />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>

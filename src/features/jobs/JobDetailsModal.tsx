@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { JobDetailsForm } from "@/features/jobs/details/JobDetailsForm";
 import { JobDetailsActions } from "@/features/jobs/details/JobDetailsActions";
+import { SelectedJobApproval } from "@/features/dashboard/SelectedJobApproval";
 import { InvoiceNumberSection } from "@/features/jobs/details/InvoiceNumberSection";
 import { JobOrderItemsForm } from "@/features/jobs/JobOrderItemsForm";
 import { JobImageGallery } from "@/components/image-upload/JobImageGallery";
@@ -90,6 +91,12 @@ function ModalBody({ job, onClose, onOpenInTab }: { job: Job; onClose: () => voi
           </Button>
         </div>
       </DialogHeader>
+
+      {job.approval_status === "pending_approval" && (
+        <div className="modal-stagger">
+          <SelectedJobApproval key={job.id} jobId={job.id} />
+        </div>
+      )}
 
       <div className="modal-stagger rounded-xl border bg-card/80 p-3">
         <JobWorkflowTimeline job={job} />
