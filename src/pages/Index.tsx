@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppShell } from "@/components/shell/AppShell";
 import { JobDetailsPanel } from "@/components/shell/JobDetailsPanel";
+import { JobDetailsModal } from "@/features/jobs/JobDetailsModal";
 import { BackOfficeWorkspace } from "@/features/admin/BackOfficeWorkspace";
 import { EnterStagger } from "@/components/shell/EnterStagger";
 import { JobFlowMark } from "@/components/brand/JobFlowMark";
@@ -128,6 +129,7 @@ const Index = () => {
   const [userRoleLoading, setUserRoleLoading] = useState(true);
   const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [modalJobId, setModalJobId] = useState<string | null>(null);
   const [invoiceSheetOpen, setInvoiceSheetOpen] = useState(false);
   const [invoiceJobId, setInvoiceJobId] = useState<string | null>(null);
   const [activeAdminModal, setActiveAdminModal] = useState<AdminModalId | null>(null);
@@ -226,7 +228,12 @@ const Index = () => {
     await setJobStatus(jobId, status);
   }, [setJobStatus]);
 
+  // One click opens the centered popup; the current page stays mounted behind it.
   const handleViewJob = useCallback((job: Pick<Job, "id" | "jobOrderNumber">) => {
+    setModalJobId(job.id);
+  }, []);
+
+  const handleOpenJobInTab = useCallback((job: Pick<Job, "id" | "jobOrderNumber">) => {
     openJob(job.id, job.jobOrderNumber);
     go(`${VIEW_META.dashboard.path}?job=${encodeURIComponent(job.id)}`);
   }, [openJob, go]);
@@ -392,6 +399,14 @@ const Index = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      <JobDetailsModal
+        jobId={modalJobId}
+        jobs={transformedJobs}
+        loading={isLoading}
+        onClose={() => setModalJobId(null)}
+        onOpenInTab={handleOpenJobInTab}
+      />
 
       <CommandPalette
         open={paletteOpen}
