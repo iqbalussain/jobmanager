@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { SelectedJobApproval } from "./SelectedJobApproval";
 import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
 import { triggerElementSparkle } from "@/components/motion/SparkleBurstLayer";
+import { useSeasonalOverlayEnabled } from "@/components/motion/SeasonalOverlayLayer";
+import { SelectedJobRibbonBow } from "@/components/motion/WinterDecorations";
 import { ArrowRight, Building2, CalendarDays, Clock, Flag, Layers, PenTool, User } from "lucide-react";
 
 function fmtDate(value?: string) {
@@ -25,6 +27,7 @@ interface SelectedJobPanelProps {
 
 export function SelectedJobPanel({ job, onOpen, onApprove, onReject, className = "" }: SelectedJobPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const [seasonalEnabled] = useSeasonalOverlayEnabled();
   const motionOk = useMotionOK();
 
   useGSAP(
@@ -40,7 +43,8 @@ export function SelectedJobPanel({ job, onOpen, onApprove, onReject, className =
   );
 
   return (
-    <section aria-label="Selected job" className={`min-w-0 rounded-lg border bg-card p-3 shadow-card transition-colors hover:border-primary/30 ${className}`}>
+    <section aria-label="Selected job" className={`relative min-w-0 rounded-lg border bg-card p-3 shadow-card transition-colors hover:border-primary/30 ${className}`}>
+      {seasonalEnabled && <SelectedJobRibbonBow />}
       <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Layers className="h-4 w-4 text-primary" />Selected job</h2>
       {!job ? <p className="py-10 text-center text-sm text-muted-foreground">No job selected</p> : <div ref={panelRef}>
         <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold">{job.jobOrderNumber}</h3><StatusBadge status={job.status} /></div>

@@ -18,6 +18,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { LaunchPromotions } from "@/components/dashboard/LaunchPromotions";
 import { DashboardMotionStage } from "@/components/motion/DashboardMotionStage";
 import { AmbientDepthCanvas } from "@/components/motion/AmbientDepthCanvas";
+import { useSeasonalOverlayEnabled } from "@/components/motion/SeasonalOverlayLayer";
+import {
+  TopFestiveGarland,
+  DashboardSleighParkingPad,
+  SantaSleighFlyover,
+} from "@/components/motion/WinterDecorations";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { listPendingApprovalJobs } from "@/data/jobs";
@@ -412,6 +418,8 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
     status: "pending" | "in-progress" | "designing" | "completed" | "invoiced" | "total" | "active" | "cancelled";
     title: string;
   } | null>(null);
+  const [seasonalEnabled] = useSeasonalOverlayEnabled();
+  const [sleighReplay, setSleighReplay] = useState(0);
 
   const dashboard = useMemo(() => deriveDashboardSummary(jobs, Date.now()), [jobs]);
   const [previewJob, setPreviewJob] = useState<Job | null>(null);
@@ -464,9 +472,18 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
   };
 
   return (
-    <div className="workspace-page reference-dashboard flex flex-col gap-3 text-sm">
-      <AmbientDepthCanvas mode="b2b" active={isActive} density={0.5} className="pointer-events-none fixed inset-0 z-0 opacity-45" />
-      <DashboardMotionStage active={isActive} />
+    <div className={`workspace-page reference-dashboard flex flex-col gap-3 text-sm ${seasonalEnabled ? "festive-dashboard-bg relative pt-12 sm:pt-14" : ""}`}>
+      {seasonalEnabled ? (
+        <>
+          <TopFestiveGarland className="absolute inset-x-0 top-0 z-20 max-h-20 sm:max-h-24" />
+          <SantaSleighFlyover active={isActive} replayKey={sleighReplay} />
+        </>
+      ) : (
+        <>
+          <AmbientDepthCanvas mode="b2b" active={isActive} density={0.5} className="pointer-events-none fixed inset-0 z-0 opacity-45" />
+          <DashboardMotionStage active={isActive} />
+        </>
+      )}
       <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
@@ -537,7 +554,12 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
       <div className="grid min-w-0 gap-3 xl:grid-cols-12">
         <div className="grid min-w-0 gap-3 xl:col-span-9">
           <div className="grid min-w-0 gap-3 lg:grid-cols-2">
-            <RevenueTrend jobs={jobs} className="h-72 sm:h-80" />
+            <div className="flex min-w-0 flex-col gap-2">
+              <RevenueTrend jobs={jobs} className="h-72 sm:h-80" />
+              {seasonalEnabled && (
+                <DashboardSleighParkingPad onReplayFlyover={() => setSleighReplay((n) => n + 1)} />
+              )}
+            </div>
             <PriorityWorkCenter
               active={isActive} queue={queue} onQueueChange={setQueue}
               summary={dashboard} onOpenJob={setPreviewJob}

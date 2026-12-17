@@ -25,7 +25,7 @@ import Unauthorized from "./Unauthorized";
 import { subscribeToJobOrderChanges } from "@/data/realtime";
 import { NewJobNotificationPopup } from "@/components/motion/NewJobNotificationPopup";
 import { SeasonalOverlayLayer } from "@/components/motion/SeasonalOverlayLayer";
-import { AmbientDepthCanvas } from "@/components/motion/AmbientDepthCanvas";
+import { WinterSnowCanvas } from "@/components/motion/WinterSnowCanvas";
 
 // Lazy loaded components for performance
 const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
@@ -422,9 +422,10 @@ const Index = () => {
       />
 
       <SeasonalOverlayLayer>
-        <AmbientDepthCanvas
-          mode="seasonal"
-          density={1.15}
+        <WinterSnowCanvas
+          density={54}
+          flakeColor="rgba(255, 255, 255, 0.92)"
+          flakeShadow="rgba(124, 58, 237, 0.24)"
           className="h-full w-full"
         />
       </SeasonalOverlayLayer>

@@ -3,6 +3,8 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCountUp } from "@/lib/motion";
 import { TiltCard } from "@/components/motion/TiltCard";
+import { useSeasonalOverlayEnabled } from "@/components/motion/SeasonalOverlayLayer";
+import { KpiCornerFestiveAccent } from "@/components/motion/WinterDecorations";
 import type { Tone } from "@/components/ui/tones";
 import { Sparkline } from "./Sparkline";
 import { Ring } from "./Ring";
@@ -30,15 +32,25 @@ interface Props {
   ring?: { value: number; label: string };
 }
 
+const seasonalCardTint: Record<Tone, string> = {
+  lavender: "bg-gradient-to-br from-[#F7F3FF] via-white to-[#EFE8FF] border-[#D8C8FA] dark:from-[#1F1830] dark:via-[#181424] dark:to-[#1D162C]",
+  peach: "bg-gradient-to-br from-[#FFFDF2] via-white to-[#FEF3D6] border-[#F6DDA0] dark:from-[#241E14] dark:via-[#1B171D] dark:to-[#221B15]",
+  sky: "bg-gradient-to-br from-[#F2F9FF] via-white to-[#E2F1FF] border-[#BDDDFC] dark:from-[#141E2B] dark:via-[#171824] dark:to-[#15202E]",
+  rose: "bg-gradient-to-br from-[#FFF5F7] via-white to-[#FFE6EB] border-[#F8C4CE] dark:from-[#28161E] dark:via-[#1B151E] dark:to-[#24151D]",
+  mint: "bg-gradient-to-br from-[#F0FDF9] via-white to-[#DCFCE7] border-[#A7F3D0] dark:from-[#122420] dark:via-[#161B20] dark:to-[#13221F]",
+};
+
 /** Dense, neutral KPI card. Colour is limited to the icon and the small chart. */
 export function KpiCard({ label, value, format, hint, icon: Icon, tone, delta, series, ring }: Props) {
   const num = useRef<HTMLDivElement>(null);
+  const [seasonalEnabled] = useSeasonalOverlayEnabled();
   useCountUp(num, value, format);
   const up = (delta ?? 0) >= 0;
 
   return (
     <TiltCard maxTilt={3.5} className="min-w-0 rounded-xl">
-    <div data-kpi className={cn(`kpi-${tone}`, "flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md")}>
+    <div data-kpi className={cn(`kpi-${tone}`, "relative flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-xl border bg-card p-3 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md", seasonalEnabled && seasonalCardTint[tone])}>
+      {seasonalEnabled && <KpiCornerFestiveAccent tone={tone} />}
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"><Icon className={cn("kpi-icon h-7 w-7 shrink-0 rounded-md p-1.5")} aria-hidden /><span className="truncate">{label}</span></div>
         <div ref={num} className="mt-0.5 break-words text-lg font-semibold tabular-nums tracking-normal sm:text-xl">{format(value)}</div>

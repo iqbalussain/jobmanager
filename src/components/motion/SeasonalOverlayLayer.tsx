@@ -2,11 +2,14 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const SEASONAL_STORAGE_KEY = "jobflow-seasonal-overlay";
 
+/**
+ * Controls the festive 3D seasonal theme across Login and Dashboard.
+ * Enabled by default during seasonal showcase unless explicitly turned off in Settings.
+ */
 export function useSeasonalOverlayEnabled(): [boolean, (enabled: boolean) => void] {
   const [enabled, setEnabledState] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     const stored = window.localStorage.getItem(SEASONAL_STORAGE_KEY);
-    // Always-on by default unless the user explicitly disables it in Settings.
     return stored === null ? true : stored === "true";
   });
 
@@ -16,8 +19,16 @@ export function useSeasonalOverlayEnabled(): [boolean, (enabled: boolean) => voi
         setEnabledState(e.newValue === null ? true : e.newValue === "true");
       }
     };
+    const onCustom = (e: Event) => {
+      const custom = e as CustomEvent<boolean>;
+      setEnabledState(Boolean(custom.detail));
+    };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("jobflow-seasonal-change", onCustom);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("jobflow-seasonal-change", onCustom);
+    };
   }, []);
 
   const setEnabled = (next: boolean) => {
@@ -32,20 +43,11 @@ export function useSeasonalOverlayEnabled(): [boolean, (enabled: boolean) => voi
 }
 
 /**
- * Isolates optional seasonal overlays behind a user toggle (disabled by default for B2B).
+ * Isolates optional seasonal overlays behind a user toggle.
  * Uses `pointer-events-none` and `z-30` so it never blocks clicks, forms, or Radix dialogs.
  */
 export function SeasonalOverlayLayer({ children }: { children: ReactNode }) {
-  const [enabled, setEnabled] = useSeasonalOverlayEnabled();
-
-  useEffect(() => {
-    const onCustom = (e: Event) => {
-      const custom = e as CustomEvent<boolean>;
-      setEnabled(Boolean(custom.detail));
-    };
-    window.addEventListener("jobflow-seasonal-change", onCustom);
-    return () => window.removeEventListener("jobflow-seasonal-change", onCustom);
-  }, [setEnabled]);
+  const [enabled] = useSeasonalOverlayEnabled();
 
   if (!enabled) return null;
 
