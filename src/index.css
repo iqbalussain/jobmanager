@@ -5,30 +5,30 @@
 /* JobFlow "Midnight Command Center" tokens (HSL). Violet primary, teal success, amber warning, sky info. */
 @layer base {
   :root {
-    --background: 220 20% 96.5%;
-    --foreground: 224 32% 12%;
+    --background: 252 45% 97.5%;        /* Stitch #F8F7FC */
+    --foreground: 258 16% 12%;          /* Stitch #1D1A24 */
     --card: 0 0% 100%;
-    --card-foreground: 224 32% 12%;
+    --card-foreground: 258 16% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 32% 12%;
+    --popover-foreground: 258 16% 12%;
 
-    --primary: 262 83% 58%;             /* violet, AA with white text */
+    --primary: 267 100% 36%;            /* Stitch #5300B7 */
     --primary-foreground: 0 0% 100%;
-    --brand: 262 83% 58%;
+    --brand: 263 70% 50%;               /* Stitch #6D28D9 */
 
-    --secondary: 220 16% 94%;
-    --secondary-foreground: 224 32% 12%;
-    --muted: 220 16% 94%;
-    --muted-foreground: 220 9% 38%;
-    --accent: 262 60% 96%;
-    --accent-foreground: 224 32% 12%;
+    --secondary: 262 46% 95%;           /* Stitch #F3EFFA */
+    --secondary-foreground: 258 16% 12%;
+    --muted: 260 40% 94%;               /* Stitch #ECE7F6 */
+    --muted-foreground: 261 11% 30%;    /* Stitch #4A4455 */
+    --accent: 265 100% 93%;             /* Stitch #EBDDFF */
+    --accent-foreground: 264 93% 17%;   /* Stitch #250356 */
 
-    --destructive: 0 72% 46%;
+    --destructive: 0 75% 42%;           /* Stitch #BA1A1A */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 16% 88%;
-    --input: 220 16% 85%;
-    --ring: 262 83% 58%;
+    --border: 263 24% 88%;              /* Stitch #DDD6E8 */
+    --input: 263 22% 85%;
+    --ring: 263 70% 50%;
     --radius: 0.5rem;                   /* lg 8px, md 6px, sm 4px; cards use rounded-xl */
 
     /* restrained tints: violet, teal, amber, sky, rose */
@@ -120,7 +120,18 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground font-sans antialiased; min-height: 100vh; line-height: 1.55; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Radio Canada Big", "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4 {
+    font-family: "Mulish", "Radio Canada Big", "Inter Variable", system-ui, sans-serif;
+  }
+  code, pre, .font-mono {
+    font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
   h1 { @apply text-h1; } h2 { @apply text-h2; } h3 { @apply text-h3; }
   :where(button, [role="tab"], a, input, select, textarea):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 }
@@ -353,3 +364,59 @@
 /* Hide scrollbars everywhere while keeping scrolling. */
 * { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* 3D depth, specular sheen, and breathing status ring utilities */
+.tilt-card-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-card-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    hsl(var(--primary) / 0.16),
+    transparent 65%
+  );
+}
+.tilt-card-surface:hover::after {
+  opacity: 1;
+}
+
+@keyframes status-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.36); }
+  50% { box-shadow: 0 0 0 6px hsl(var(--primary) / 0); }
+}
+
+@keyframes promo-shimmer {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-node-active {
+    animation: status-breathe 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .shimmer-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer-sweep::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 38%;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    animation: promo-shimmer 5.5s ease-in-out infinite;
+  }
+}

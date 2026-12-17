@@ -1,10 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { DotLottieReact, type DotLottie } from "@lottiefiles/dotlottie-react";
 import { useMotionOK } from "@/lib/motion";
 
 export interface SmartLottieProps {
   /** Path or URL to a .lottie or .json Lottie animation. */
-  src: string;
+  src?: string;
+  /** Inline Lottie JSON object or string (zero network requests, offline-safe). */
+  data?: Record<string, unknown> | string;
   className?: string;
   loop?: boolean;
   autoplay?: boolean;
@@ -15,10 +17,11 @@ export interface SmartLottieProps {
 
 /**
  * Reduced-motion and tab-visibility-aware dotLottie wrapper.
- * Renders nothing or pauses when `prefers-reduced-motion: reduce` is active.
+ * Supports transparent `.lottie` URLs and bundled Lottie JSON objects with zero solid background.
  */
 export function SmartLottie({
   src,
+  data,
   className,
   loop = true,
   autoplay = true,
@@ -27,6 +30,11 @@ export function SmartLottie({
 }: SmartLottieProps) {
   const motionOk = useMotionOK();
   const dotLottieRef = useRef<DotLottie | null>(null);
+
+  const serializedData = useMemo(() => {
+    if (!data) return undefined;
+    return typeof data === "string" ? data : JSON.stringify(data);
+  }, [data]);
 
   useEffect(() => {
     const instance = dotLottieRef.current;
@@ -53,7 +61,7 @@ export function SmartLottie({
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [active, autoplay, motionOk]);
 
-  if (!motionOk.current) {
+  if (!motionOk.current || (!src && !serializedData)) {
     return null;
   }
 
@@ -61,6 +69,8 @@ export function SmartLottie({
     <div className={className} aria-label={ariaLabel} role={ariaLabel ? "img" : undefined}>
       <DotLottieReact
         src={src}
+        data={serializedData}
+        backgroundColor="transparent"
         loop={loop}
         autoplay={autoplay && active}
         dotLottieRefCallback={(ref) => {

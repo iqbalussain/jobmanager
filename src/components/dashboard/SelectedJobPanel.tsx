@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Job } from "@/pages/Index";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { SelectedJobApproval } from "./SelectedJobApproval";
+import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
+import { triggerElementSparkle } from "@/components/motion/SparkleBurstLayer";
 import { ArrowRight, Building2, CalendarDays, Clock, Flag, Layers, PenTool, User } from "lucide-react";
 
 function fmtDate(value?: string) {
@@ -22,10 +24,25 @@ interface SelectedJobPanelProps {
 }
 
 export function SelectedJobPanel({ job, onOpen, onApprove, onReject, className = "" }: SelectedJobPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const motionOk = useMotionOK();
+
+  useGSAP(
+    () => {
+      if (!motionOk.current || !panelRef.current || !job?.id) return;
+      gsap.fromTo(
+        panelRef.current,
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.24, ease: MOTION_EASE.out }
+      );
+    },
+    { scope: panelRef, dependencies: [job?.id] }
+  );
+
   return (
-    <section aria-label="Selected job" className={`min-w-0 rounded-lg border bg-card p-3 shadow-card ${className}`}>
+    <section aria-label="Selected job" className={`min-w-0 rounded-lg border bg-card p-3 shadow-card transition-colors hover:border-primary/30 ${className}`}>
       <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Layers className="h-4 w-4 text-primary" />Selected job</h2>
-      {!job ? <p className="py-10 text-center text-sm text-muted-foreground">No job selected</p> : <>
+      {!job ? <p className="py-10 text-center text-sm text-muted-foreground">No job selected</p> : <div ref={panelRef}>
         <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold">{job.jobOrderNumber}</h3><StatusBadge status={job.status} /></div>
         <p className="mt-1 break-words text-xs text-muted-foreground">{job.customer} · {job.branch || "—"}</p>
         <dl className="my-3 grid grid-cols-3 gap-x-2 gap-y-3 border-y py-3 text-xs">
@@ -41,9 +58,9 @@ export function SelectedJobPanel({ job, onOpen, onApprove, onReject, className =
         <h4 className="text-xs font-medium text-muted-foreground">Job description</h4>
         <JobDescription key={job.id} text={`${job.title ?? ""}${job.jobOrderDetails ? ` — ${job.jobOrderDetails}` : ""}`} />
         <p className="mt-3 text-[10px] text-muted-foreground">Created on <span className="block text-xs font-medium text-foreground">{fmtDate(job.createdAt)}</span></p>
-        {job.approval_status === "pending_approval" && <div className="mt-3">{onApprove && onReject ? <div className="grid grid-cols-2 gap-2"><Button size="sm" onClick={() => onApprove(job.id)}>Approve</Button><Button size="sm" variant="outline" onClick={() => onReject(job.id)}>Reject</Button></div> : <SelectedJobApproval key={job.id} jobId={job.id} />}</div>}
+        {job.approval_status === "pending_approval" && <div className="mt-3">{onApprove && onReject ? <div className="grid grid-cols-2 gap-2"><Button size="sm" onClick={(e) => { triggerElementSparkle(e.currentTarget, "success", 18); onApprove(job.id); }}>Approve</Button><Button size="sm" variant="outline" onClick={() => onReject(job.id)}>Reject</Button></div> : <SelectedJobApproval key={job.id} jobId={job.id} />}</div>}
         <Button variant="outline" size="sm" className="mt-3 w-full gap-2" onClick={() => onOpen(job)}>View full details<ArrowRight className="h-3.5 w-3.5" /></Button>
-      </>}
+      </div>}
     </section>
   );
 }

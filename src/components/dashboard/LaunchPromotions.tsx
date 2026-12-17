@@ -18,7 +18,7 @@ export function LaunchPromotions() {
   const previews = useRef<Record<string, HTMLVideoElement | null>>({});
   const trigger = useRef<HTMLButtonElement | null>(null);
   return (
-    <aside aria-label="Launch videos" className="launch-promotion rounded-lg border p-4 shadow-card">
+    <aside aria-label="Launch videos" className="launch-promotion shimmer-sweep rounded-lg border p-4 shadow-card">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-medium"><Megaphone className="h-3.5 w-3.5" />Featured launches</span>
         <span className="text-[10px] opacity-75">Advertising</span>

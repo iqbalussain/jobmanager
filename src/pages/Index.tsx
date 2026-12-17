@@ -25,8 +25,7 @@ import Unauthorized from "./Unauthorized";
 import { subscribeToJobOrderChanges } from "@/data/realtime";
 import { NewJobNotificationPopup } from "@/components/motion/NewJobNotificationPopup";
 import { SeasonalOverlayLayer } from "@/components/motion/SeasonalOverlayLayer";
-import { TransparentVideoOverlay } from "@/components/motion/TransparentVideoOverlay";
-import jobflowLaunchAsset from "@/assets/videos/jobflow-launch.mp4.asset.json";
+import { AmbientDepthCanvas } from "@/components/motion/AmbientDepthCanvas";
 
 // Lazy loaded components for performance
 const ModernDashboard = lazy(() => import("@/components/ModernDashboard").then(m => ({ default: m.ModernDashboard })));
@@ -423,10 +422,10 @@ const Index = () => {
       />
 
       <SeasonalOverlayLayer>
-        <TransparentVideoOverlay
-          src={jobflowLaunchAsset.url}
-          fallbackSrc={jobflowLaunchAsset.url}
-          className="h-full w-full object-cover opacity-15 mix-blend-screen"
+        <AmbientDepthCanvas
+          mode="seasonal"
+          density={1.15}
+          className="h-full w-full"
         />
       </SeasonalOverlayLayer>
 

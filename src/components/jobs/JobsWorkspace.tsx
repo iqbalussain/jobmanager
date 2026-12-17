@@ -148,12 +148,12 @@ export function JobsWorkspace({ jobs, loading, onOpenJob }: { jobs: Job[]; loadi
   const tableLimit = limits.table ?? 50;
 
   const card = (j: Job) => (
-    <button key={j.id} type="button" draggable={view === "board"} onDragStart={(e) => { e.dataTransfer.setData("text/plain", j.id); e.dataTransfer.effectAllowed = "move"; setDragId(j.id); }} onDragEnd={() => { setDragId(null); setOverCol(null); }} onClick={() => setQuickJob(j)} className={cn("block cursor-grab active:cursor-grabbing w-full rounded-lg border bg-card p-2.5 text-start shadow-card transition-[box-shadow,border-color] duration-150 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", dragId === j.id && "opacity-50")}>
+    <button key={j.id} type="button" draggable={view === "board"} onDragStart={(e) => { e.dataTransfer.setData("text/plain", j.id); e.dataTransfer.effectAllowed = "move"; setDragId(j.id); }} onDragEnd={() => { setDragId(null); setOverCol(null); }} onClick={() => setQuickJob(j)} className={cn("block cursor-grab active:cursor-grabbing w-full rounded-xl border bg-card p-2.5 text-start shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", dragId === j.id && "opacity-50")}>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-muted-foreground">{j.jobOrderNumber}</span>
-        {j.priority === "high" && <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-300">High</span>}
+        <span className="font-mono text-[11px] font-medium text-primary/90">{j.jobOrderNumber}</span>
+        {j.priority === "high" ? <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-300">High</span> : <StatusBadge status={j.status} className="scale-90 origin-right" />}
       </div>
-      <p className="mt-0.5 line-clamp-2 text-[13px] font-medium leading-snug">{j.title}</p>
+      <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-snug">{j.title}</p>
       <p className="truncate text-xs text-muted-foreground">{j.customer}</p>
       <div className="mt-2 flex items-center justify-between gap-2"><Staff job={j} /><Deadline job={j} /></div>
       <div className="mt-2"><Progress status={j.status} /></div>

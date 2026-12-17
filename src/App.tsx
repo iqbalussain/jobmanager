@@ -15,6 +15,7 @@ import { DirectionProvider } from "@/lib/direction";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { WorkflowAlertManager } from "@/components/WorkflowAlertManager";
 import { NotificationProvider } from "@/contexts/NotificationContext";
+import { SparkleBurstLayer } from "@/components/motion/SparkleBurstLayer";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Unauthorized from "./pages/Unauthorized";
@@ -84,6 +85,7 @@ function App() {
         <NotificationProvider>
           <TooltipProvider>
             <div className="min-h-screen">
+              <SparkleBurstLayer />
               <Toaster />
               <Sonner />
               <JobEditNotifications />

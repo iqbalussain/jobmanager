@@ -2,14 +2,16 @@ import { useRef } from "react";
 import { X, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SmartLottie } from "@/components/motion/SmartLottie";
+import { triggerElementSparkle } from "@/components/motion/SparkleBurstLayer";
 import { gsap, useGSAP, useMotionOK, MOTION_EASE } from "@/lib/motion";
+import newJobAlertLottie from "@/assets/lottie/new-job-alert.json";
 
 export interface NewJobNotificationPopupProps {
   jobId: string;
   jobOrderNumber: string;
   customerName: string;
   summary?: string;
-  /** Transparent .lottie/.json asset URL */
+  /** Optional custom transparent .lottie/.json URL; defaults to bundled transparent vector Lottie. */
   lottieSrc?: string;
   onOpen: (jobId: string) => void;
   onDismiss: () => void;
@@ -36,8 +38,15 @@ export function NewJobNotificationPopup({
       if (!motionOk.current || !cardRef.current) return;
       gsap.fromTo(
         cardRef.current,
-        { opacity: 0, y: 16, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: MOTION_EASE.out }
+        { opacity: 0, y: 18, scale: 0.96 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.32,
+          ease: MOTION_EASE.spring,
+          onComplete: () => triggerElementSparkle(cardRef.current, "brand", 14),
+        }
       );
     },
     { scope: cardRef, dependencies: [jobId] }
@@ -65,14 +74,13 @@ export function NewJobNotificationPopup({
         aria-live="polite"
         className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-primary/30 bg-card/95 p-3.5 shadow-lg backdrop-blur-md"
       >
-        {lottieSrc && (
-          <SmartLottie
-            src={lottieSrc}
-            loop={false}
-            className="h-10 w-10 shrink-0 bg-transparent"
-            ariaLabel="New job order"
-          />
-        )}
+        <SmartLottie
+          src={lottieSrc}
+          data={lottieSrc ? undefined : newJobAlertLottie}
+          loop={false}
+          className="h-11 w-11 shrink-0 bg-transparent"
+          ariaLabel="New job order"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-primary">

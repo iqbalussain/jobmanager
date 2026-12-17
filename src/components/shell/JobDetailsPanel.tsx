@@ -83,7 +83,7 @@ export function JobDetailsPanel({ job, loading, isEditMode = false, isActive = t
   const actions = <JobDetailsActions isEditMode={isEditMode} isLoading={d.isLoading} onClose={onClose} onSave={d.handleSave} />;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-3 p-3 md:p-4">
+    <div ref={panelRef} className="mx-auto w-full max-w-7xl space-y-3 p-3 md:p-4">
       <PageHeader
         title={<span className="font-mono">{job.jobOrderNumber}</span>}
         description={(

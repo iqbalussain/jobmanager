@@ -2,6 +2,7 @@ import { useRef, type ComponentType } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCountUp } from "@/lib/motion";
+import { TiltCard } from "@/components/motion/TiltCard";
 import type { Tone } from "@/components/ui/tones";
 import { Sparkline } from "./Sparkline";
 import { Ring } from "./Ring";
@@ -36,7 +37,8 @@ export function KpiCard({ label, value, format, hint, icon: Icon, tone, delta, s
   const up = (delta ?? 0) >= 0;
 
   return (
-    <div data-kpi className={cn(`kpi-${tone}`, "flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-card transition-shadow duration-200 hover:shadow-md")}>
+    <TiltCard maxTilt={3.5} className="min-w-0 rounded-xl">
+    <div data-kpi className={cn(`kpi-${tone}`, "flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card p-3 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md")}>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"><Icon className={cn("kpi-icon h-7 w-7 shrink-0 rounded-md p-1.5")} aria-hidden /><span className="truncate">{label}</span></div>
         <div ref={num} className="mt-0.5 break-words text-lg font-semibold tabular-nums tracking-normal sm:text-xl">{format(value)}</div>
@@ -55,5 +57,6 @@ export function KpiCard({ label, value, format, hint, icon: Icon, tone, delta, s
           : ring ? <Ring value={ring.value} size={40} stroke={4} label={ring.label} /> : null}
       </div>
     </div>
+    </TiltCard>
   );
 }

@@ -16,6 +16,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LaunchPromotions } from "@/components/dashboard/LaunchPromotions";
+import { DashboardMotionStage } from "@/components/motion/DashboardMotionStage";
+import { AmbientDepthCanvas } from "@/components/motion/AmbientDepthCanvas";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { listPendingApprovalJobs } from "@/data/jobs";
@@ -463,6 +465,8 @@ export function ModernDashboard({ jobs, quickWidget, onOpenJob, onViewChange, is
 
   return (
     <div className="workspace-page reference-dashboard flex flex-col gap-3 text-sm">
+      <AmbientDepthCanvas mode="b2b" active={isActive} density={0.5} className="pointer-events-none fixed inset-0 z-0 opacity-45" />
+      <DashboardMotionStage active={isActive} />
       <PageHeader title="Dashboard" actions={<AppDownloadsMenu />} />
       <section aria-label="Operational alerts" className="flex shrink-0 flex-wrap items-center gap-1.5">
         {approvalCountError ? (
